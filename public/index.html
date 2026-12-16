@@ -1,0 +1,1991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metro IT Business College - Application Form Generator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+    <nav style="display:flex;align-items:center;gap:4px;padding:10px 14px;background:#262220;position:sticky;top:0;z-index:10;font-family:'Inter',sans-serif;font-size:13px;">
+        <a href="/" style="padding:7px 16px;border-radius:7px;background:#C1502E;color:#fff;text-decoration:none;font-weight:700;">Metro System</a>
+        <a href="/school/" style="padding:7px 16px;border-radius:7px;background:transparent;color:#e8dfd3;text-decoration:none;font-weight:500;">School Forms</a>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:8px;">
+            <button type="button" id="switchStudentBtn" style="padding:7px 14px;border-radius:7px;border:1px solid rgba(255,255,255,0.25);background:transparent;color:#e8dfd3;font:600 12.5px 'Inter',sans-serif;cursor:pointer;">Switch student</button>
+            <button type="button" id="logoutBtn" class="hidden" style="padding:7px 14px;border-radius:7px;border:none;background:transparent;color:#e8dfd3;font:600 12.5px 'Inter',sans-serif;cursor:pointer;">Log out</button>
+        </div>
+    </nav>
+
+    <!-- Intake: a short set of questions that decides which sections an applicant sees. Shown once, reopened from "Edit your answers". -->
+    <div id="intakeOverlay" class="intake-overlay">
+        <div class="intake-topbar">
+            <div class="intake-brand"><span class="intake-mark">metro</span> <span class="intake-brand-text">Metro IT Business College · Application</span></div>
+            <div class="lang-toggle" role="group" aria-label="Language">
+                <button type="button" id="intakeLangEnBtn" class="lang-btn" aria-pressed="true">EN</button>
+                <button type="button" id="intakeLangMyBtn" class="lang-btn my-text" aria-pressed="false">မြန်မာ</button>
+            </div>
+        </div>
+        <div class="intake-body">
+            <div class="intake-hero">
+                <div class="intake-eyebrow i18n" data-i18n="intakeEyebrow">Before we begin · 出願の前に</div>
+                <h1 class="intake-title i18n" data-i18n="intakeTitle">A few quick questions, so we only ask you what applies.</h1>
+                <p class="intake-sub i18n" data-i18n="intakeSub">Your answers decide which sections appear next. You can change this anytime from "Edit your answers".</p>
+            </div>
+            <div class="intake-toggles">
+                <button type="button" class="toggle-card" data-toggle-key="dorm" aria-pressed="false">
+                    <span class="toggle-switch"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-text">
+                        <span class="toggle-title i18n" data-i18n="toggleDorm">Moving into the dormitory?</span>
+                        <span class="toggle-jp">寮に入りますか</span>
+                        <span class="toggle-help i18n" data-i18n="toggleDormHelp">Adds the Dormitory Pledge section.</span>
+                    </span>
+                </button>
+                <button type="button" class="toggle-card" data-toggle-key="supporter" aria-pressed="false">
+                    <span class="toggle-switch"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-text">
+                        <span class="toggle-title i18n" data-i18n="toggleSupporter">Does someone else support you financially?</span>
+                        <span class="toggle-jp">経済的支援者がいますか</span>
+                        <span class="toggle-help i18n" data-i18n="toggleSupporterHelp">Adds the Pledge of Support - Supporter section.</span>
+                    </span>
+                </button>
+                <button type="button" class="toggle-card" data-toggle-key="family" aria-pressed="true">
+                    <span class="toggle-switch"><span class="toggle-thumb"></span></span>
+                    <span class="toggle-text">
+                        <span class="toggle-title i18n" data-i18n="toggleFamily">List family members with you?</span>
+                        <span class="toggle-jp">家族情報を記入しますか</span>
+                        <span class="toggle-help i18n" data-i18n="toggleFamilyHelp">Adds the Family Members List section.</span>
+                    </span>
+                </button>
+            </div>
+            <div class="intake-actions">
+                <button type="button" id="intakeContinueBtn" class="intake-cta i18n" data-i18n="intakeContinue">Continue to the form →</button>
+            </div>
+            <div class="intake-footnote i18n" data-i18n="intakeFootnote">Staff manage the Excel templates and cell mapping from their own area — applicants never see that screen.</div>
+        </div>
+    </div>
+
+    <!-- Open access notice (shown when the server has no password) -->
+    <div id="openBar" class="hidden bg-amber-100 text-amber-800 text-xs px-4 py-1 text-center">Open access: there is no sign-in. Anyone who has this link can view and change student data. Set STAFF_PASSWORD on the server to turn sign-in on.</div>
+
+    <!-- Sign-in: shown only when the server has a password set (STAFF_PASSWORD / ADMIN_PASSWORD; see /api/config).
+         Whichever password you type decides your role - there's no separate role picker. -->
+    <div id="loginModal" class="intake-overlay hidden" role="dialog" aria-modal="true" aria-label="Sign in">
+        <div class="intake-topbar">
+            <div class="intake-brand"><span class="intake-mark">M</span> <span class="intake-brand-text">Metro IT Business College</span></div>
+        </div>
+        <div class="intake-body">
+            <form id="loginForm" class="auth-card">
+                <div class="intake-hero" style="text-align:center;">
+                    <div class="intake-eyebrow">Before anything else</div>
+                    <h1 class="intake-title" style="font-size:26px;">Sign in to continue</h1>
+                    <p class="intake-sub" style="margin-bottom:0;">One sign-in gets you into Metro System and School Forms.</p>
+                </div>
+                <div class="auth-field"><label for="loginName">Your name</label><input id="loginName" type="text" autocomplete="name" required></div>
+                <div class="auth-field"><label for="loginPass">Password</label><input id="loginPass" type="password" autocomplete="current-password" required></div>
+                <button type="submit" class="intake-cta" style="width:100%;">Sign in →</button>
+                <p id="loginError" style="color:#B3261E; font-size:13px; min-height:1.1em; margin:0;" role="alert"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- Student gate: choose or add a student once, right after signing in. That student then applies
+         everywhere - this form and every School Forms document - until you switch it here. -->
+    <div id="studentGateOverlay" class="intake-overlay hidden" role="dialog" aria-modal="true" aria-label="Choose a student">
+        <div class="intake-topbar">
+            <div class="intake-brand"><span class="intake-mark">M</span> <span class="intake-brand-text">Metro IT Business College</span></div>
+        </div>
+        <div class="intake-body">
+            <div style="width:100%; display:flex; flex-direction:column; align-items:center;">
+                <div class="intake-hero" style="text-align:center;">
+                    <div class="intake-eyebrow">Before anything else</div>
+                    <h1 class="intake-title">Choose a student to continue</h1>
+                    <p class="intake-sub">Pick an existing student or add a new one. Whichever you choose becomes the current student everywhere — the application form here, and every School Forms document — so you only pick once.</p>
+                </div>
+                <div class="gate-toolbar">
+                    <input id="gateSearch" type="text" placeholder="Search students…" aria-label="Search students">
+                    <button type="button" id="gateAddBtn" class="gate-add-btn">+ Add new student</button>
+                </div>
+                <div id="gateList" class="gate-list" role="listbox" aria-label="Students"></div>
+                <div class="gate-continue-wrap">
+                    <button type="button" id="gateContinueBtn" class="intake-cta">Continue to the form →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md py-6 px-8 mb-8">
+        <div class="max-w-5xl mx-auto flex flex-col md:flex-row justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">専門学校メトロITビジネスカレッジ</h1>
+                <p class="text-blue-200 text-sm">Metro IT Business College - Form Filler & Auto-Sync</p>
+            </div>
+            <div class="mt-4 md:mt-0 flex flex-wrap items-center gap-3">
+                <div class="lang-toggle" role="group" aria-label="Language">
+                    <button type="button" id="langEnBtn" class="lang-btn" aria-pressed="true">EN</button>
+                    <button type="button" id="langMyBtn" class="lang-btn my-text" aria-pressed="false">မြန်မာ</button>
+                </div>
+                <button type="button" id="editAnswersLink" class="edit-answers-link i18n" data-i18n="editAnswers">Edit your answers</button>
+                <button onclick="generateXLSX()" class="bg-green-600 hover:bg-green-500 px-5 py-2 rounded text-sm font-semibold transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-file-excel"></i> Download .xlsx
+                </button>
+                <button onclick="generatePDF()" class="bg-green-600 hover:bg-green-500 px-5 py-2 rounded text-sm font-semibold transition flex items-center gap-2 shadow">
+                    <i class="fa-solid fa-file-pdf"></i> Download .pdf
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-5xl mx-auto px-4 pb-16">
+
+        <!-- Staff tools: Excel template upload & cell mapping. Collapsed by default — applicants never need this. -->
+        <details id="staffTools" class="staff-tools mb-6">
+            <summary>Staff tools</summary>
+            <div class="staff-tools-body">
+                <button type="button" onclick="document.getElementById('excelUpload').click()" class="staff-upload-btn"><i class="fa-solid fa-upload"></i> Upload Excel Template</button>
+                <input type="file" id="excelUpload" accept=".xlsx,.xlsm" class="hidden" onchange="loadTemplate(event)">
+
+                <!-- Status Alert: shows the Excel template that fills the forms -->
+                <div id="statusBanner" class="bg-amber-100 border-l-4 border-amber-500 text-amber-700 p-4 mt-4 mb-2 rounded shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <i id="statusIcon" class="fa-solid fa-triangle-exclamation text-lg"></i>
+                        <span id="statusText">Please upload your Excel template (the school's .xlsx or .xlsm file) to begin.</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="templateSelect" class="hidden border border-gray-300 rounded p-1 text-sm bg-white text-gray-800"></select>
+                        <details id="sheetPicker" class="hidden relative">
+                            <summary class="cursor-pointer text-sm font-semibold">Sheets</summary>
+                            <div id="sheetList" class="absolute z-20 right-0 mt-1 bg-white text-gray-800 border border-gray-200 rounded shadow p-3 text-sm space-y-1 min-w-[16rem]"></div>
+                        </details>
+                        <button id="mapBtn" type="button" onclick="openMapper()" class="hidden bg-blue-900 text-white px-3 py-1 rounded text-sm font-semibold hover:bg-blue-800 transition"><i class="fa-solid fa-table-cells mr-1"></i> Map cells</button>
+                        <span id="templateStatusBadge" class="text-xs font-bold uppercase px-2 py-1 bg-amber-200 rounded">Template Not Loaded</span>
+                    </div>
+                </div>
+            </div>
+        </details>
+
+        <!-- Choosing/switching the student now happens once, up front (see "Switch student" in the top bar) -
+             these three keep working underneath (the gate's own "+ Add new student" still drives #newStudentBtn,
+             and script.js reads #studentSelect/#studentSearch directly), just out of view, not a second picker. -->
+        <div class="hidden">
+            <select id="studentSelect" aria-label="Student"></select>
+            <input id="studentSearch" type="text" aria-label="Search students">
+            <button type="button" id="newStudentBtn">New student</button>
+        </div>
+
+        <!-- Everything else about the current student: saved in the database and shared live with everyone -->
+        <div class="bg-white border border-gray-200 rounded-lg shadow-sm p-3 mb-6 flex flex-wrap items-center gap-2 text-sm">
+            <i class="fa-solid fa-user-graduate text-blue-900"></i>
+            <button type="button" id="deleteStudentBtn" class="bg-gray-200 text-gray-700 px-3 py-2 rounded hover:bg-gray-300 transition"><i class="fa-solid fa-trash mr-1"></i> Delete</button>
+            <button type="button" id="backupBtn" class="bg-gray-200 text-gray-700 px-3 py-2 rounded hover:bg-gray-300 transition" title="Download every student as one JSON file"><i class="fa-solid fa-download mr-1"></i> Backup all</button>
+            <input id="myName" type="text" maxlength="40" placeholder="Your name" class="hidden border border-gray-300 rounded p-2 w-36" aria-label="Your name">
+            <span id="presenceText" class="text-xs text-gray-500"></span>
+            <span id="saveStatus" class="text-xs text-gray-500 ml-auto" role="status"></span>
+        </div>
+
+        <div class="layout-grid">
+        <!-- Navigation Tabs: one per 様式 (form) in the PDF -->
+        <div id="tabRail" class="flex flex-wrap gap-2 mb-6 border-b border-gray-200 pb-3">
+            <div class="rail-note i18n" data-i18n="railNote">Showing every section — hide the ones that don't apply from "Edit your answers" above.</div>
+            <button onclick="switchTab('appForm')" id="tab-appForm" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-blue-900 text-white transition"><span class="tab-num">1.</span> <span class="i18n" data-i18n="tab1">Application Form</span></button>
+            <button onclick="switchTab('academic')" id="tab-academic" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">2.</span> <span class="i18n" data-i18n="tab2">Academic, Work & Language</span></button>
+            <button onclick="switchTab('essay')" id="tab-essay" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">3.</span> <span class="i18n" data-i18n="tab3">Study Purpose & Signature</span></button>
+            <button onclick="switchTab('studentPledge')" id="tab-studentPledge" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">4.</span> <span class="i18n" data-i18n="tab4">Declaration Form - For Student</span></button>
+            <button onclick="switchTab('dormPledge')" id="tab-dormPledge" data-toggle-key="dorm" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">5.</span> <span class="i18n" data-i18n="tab5">Declaration - Dormitory</span></button>
+            <button onclick="switchTab('finStudent')" id="tab-finStudent" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">6.</span> <span class="i18n" data-i18n="tab6">Financial Support - Student</span></button>
+            <button onclick="switchTab('fundsExplain')" id="tab-fundsExplain" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">7.</span> <span class="i18n" data-i18n="tab7">Funds Formation Explanation</span></button>
+            <button onclick="switchTab('finSupporter')" id="tab-finSupporter" data-toggle-key="supporter" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">8.</span> <span class="i18n" data-i18n="tab8">Pledge of Support - Supporter</span></button>
+            <button onclick="switchTab('family')" id="tab-family" data-toggle-key="family" class="tab-btn px-4 py-2 font-medium text-sm rounded bg-gray-200 text-gray-700 hover:bg-gray-300 transition"><span class="tab-num">9.</span> <span class="i18n" data-i18n="tab9">Family Members List</span></button>
+        </div>
+
+        <!-- Form Sections -->
+        <form id="admissionForm" class="bg-white shadow-lg rounded-xl p-8 border border-gray-100 space-y-8">
+
+            <!-- ============================================================ -->
+            <!-- SECTION 1 (様式a, p.1-2): Application Form -->
+            <!-- ============================================================ -->
+            <div id="section-appForm" class="form-section space-y-6">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-user-graduate"></i> 1. Main Applicant Details (入学願書)
+                </h2>
+                <p class="text-xs text-gray-500 italic">Fields like Name, Nationality, Sex and Date of Birth automatically sync across every tab that needs them.</p>
+
+                <!-- PDF Top Header: Intended Length of Study -->
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-100 space-y-3">
+                    <h3 class="text-sm font-bold text-blue-900">希望就学期間 (Intended Length of Study)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">From (Year / Month)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" name="studyStartYear" placeholder="Year" class="border border-gray-300 rounded p-2 text-sm bg-white">
+                                <input type="text" name="studyStartMonth" placeholder="Month" class="border border-gray-300 rounded p-2 text-sm bg-white">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">To (Year / Month)</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" name="studyEndYear" placeholder="Year" class="border border-gray-300 rounded p-2 text-sm bg-white">
+                                <input type="text" name="studyEndMonth" placeholder="Month" class="border border-gray-300 rounded p-2 text-sm bg-white">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-700 mb-1">Course Length in Years (志望学科 — auto-calculated from the dates above)</label>
+                        <input type="text" name="studyDurationYears" readonly placeholder="—" class="w-32 border border-gray-300 rounded p-2 text-sm bg-gray-100 text-center font-semibold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">1. Name (氏名)</label>
+                        <input type="text" name="name" data-sync="name" placeholder="e.g. NYEIN CHAN KO KO" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">2. Nationality (国籍)</label>
+                        <input type="text" name="nationality" data-sync="nationality" placeholder="e.g. MYANMAR" class="w-full border border-gray-300 rounded p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Place of Birth (出生地)</label>
+                        <input type="text" name="birthPlace" placeholder="e.g. MANDALAY" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">3. Birth Year</label>
+                            <input type="text" name="birthYear" data-sync="birthYear" placeholder="2000" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Month</label>
+                            <input type="text" name="birthMonth" data-sync="birthMonth" placeholder="04" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Day</label>
+                            <input type="text" name="birthDay" data-sync="birthDay" placeholder="15" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">4. Sex (性別)</label>
+                        <select name="sex" data-sync="sex" class="w-full border border-gray-300 rounded p-2">
+                            <option value="Male">Male (男)</option>
+                            <option value="Female">Female (女)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">5. Marital Status (配偶者)</label>
+                        <select name="maritalStatus" class="w-full border border-gray-300 rounded p-2">
+                            <option value="Single">Single (無)</option>
+                            <option value="Married">Married (有)</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">6. Address (住所)</label>
+                        <input type="text" name="address" placeholder="Current residential address" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">7. E-mail</label>
+                        <input type="email" name="email" data-sync="email" placeholder="email@example.com" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">8. Telephone (電話)</label>
+                        <input type="text" name="telephone" placeholder="Telephone number" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Mobile Phone (携帯電話)</label>
+                        <input type="text" name="mobilePhone" data-sync="mobilePhone" placeholder="Mobile phone number" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">9. Passport Number (旅券番号)</label>
+                        <input type="text" name="passportNo" placeholder="Passport Number" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Exp. Year</label>
+                            <input type="text" name="passExpYear" placeholder="YYYY" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Month</label>
+                            <input type="text" name="passExpMonth" placeholder="MM" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-700 mb-1">Day</label>
+                            <input type="text" name="passExpDay" placeholder="DD" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Myanmar NRC No. (ミャンマー国民登録番号)</label>
+                        <div class="grid grid-cols-4 gap-1">
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                <select name="nrcRegion" data-nrc-township-target="nrcTsp_self" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="၁/">1 — ၁</option>
+                                    <option value="၂/">2 — ၂</option>
+                                    <option value="၃/">3 — ၃</option>
+                                    <option value="၄/">4 — ၄</option>
+                                    <option value="၅/">5 — ၅</option>
+                                    <option value="၆/">6 — ၆</option>
+                                    <option value="၇/">7 — ၇</option>
+                                    <option value="၈/">8 — ၈</option>
+                                    <option value="၉/">9 — ၉</option>
+                                    <option value="၁၀/">10 — ၁၀</option>
+                                    <option value="၁၁/">11 — ၁၁</option>
+                                    <option value="၁၂/">12 — ၁၂</option>
+                                    <option value="၁၃/">13 — ၁၃</option>
+                                    <option value="၁၄/">14 — ၁၄</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                <select name="nrcTownship" id="nrcTsp_self" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                <select name="nrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                    <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                    <option value="(ပြု)">(ပြု) Naturalized</option>
+                                    <option value="(သ)">(သ)</option>
+                                    <option value="(သီ)">(သီ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                <input type="text" name="nrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">10. Intended Place to Apply for Visa</label>
+                        <input type="text" name="visaPlace" placeholder="Place to apply for visa" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">11. Port of Entry (上陸予定港)</label>
+                        <input type="text" name="portOfEntry" placeholder="Port of Entry" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">12. Criminal Record (犯罪歴)</label>
+                        <select name="criminalRecord" class="w-full border border-gray-300 rounded p-2">
+                            <option value="No">No (無)</option>
+                            <option value="Yes">Yes (有)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">13. Departure by Deportation / Order</label>
+                        <select name="deportation" class="w-full border border-gray-300 rounded p-2">
+                            <option value="No">No (無)</option>
+                            <option value="Yes">Yes (有)</option>
+                        </select>
+                    </div>
+
+                    <!-- 14. Past Entry into Japan with Conditional Fields -->
+                    <div class="md:col-span-2 bg-gray-50 p-4 rounded border space-y-3">
+                        <label class="block text-sm font-semibold text-gray-700 i18n" data-i18n="pastEntryQuestion">14. Past Entry into Japan (過去の出入国歴)</label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <select name="pastEntry" id="pastEntrySelect" class="sr-select">
+                                    <option value="No">No (無)</option>
+                                    <option value="Yes">Yes (有)</option>
+                                </select>
+                                <div class="seg-group" role="group" aria-label="Past entry into Japan">
+                                    <button type="button" id="pastEntryNoBtn" class="seg-btn" data-seg-value="No">No (無)</button>
+                                    <button type="button" id="pastEntryYesBtn" class="seg-btn" data-seg-value="Yes">Yes (有)</button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Hidden by default -->
+                        <div id="pastEntryExtraFields" style="display: none;" class="space-y-4 pt-3 border-t reveal-card">
+                            <div class="reveal-note i18n" data-i18n="revealNote">Shown because you answered Yes — this stays hidden for everyone else.</div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Number of Times (回数)</label>
+                                <input type="text" name="pastEntryTimes" placeholder="e.g. 1" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Last Entry From (年 / 月 / 日)</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <input type="text" name="fromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="fromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="fromDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">Last Entry To (年 / 月 / 日)</label>
+                                    <div class="grid grid-cols-3 gap-2">
+                                        <input type="text" name="toYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="toMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="toDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 15: Family / Acquaintance in Japan (Up to 3 entries) -->
+                <div class="mt-8 pt-6 border-t border-gray-200 space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">15. Family in Japan or Acquaintance (在日親族及び知人)</h3>
+
+                    <!-- Entry 1 -->
+                    <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="japanFamily" data-repeat-index="1">
+                        <h4 class="text-sm font-bold text-gray-700">Family / Acquaintance 1</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                                <input type="text" name="japanFamilyName1" placeholder="Full Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                                <input type="text" name="japanFamilyRel1" placeholder="e.g. Brother" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <input type="text" name="japanFamilyDOBYear1" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBMonth1" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBDay1" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                                <input type="text" name="japanFamilyNat1" placeholder="Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                                <input type="text" name="japanFamilyWork1" placeholder="Workplace or School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Resident Card No. (在留カード番号)</label>
+                                <input type="text" name="japanFamilyCard1" placeholder="Card Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="japanFamily" data-add-i18n="addJapanFamily"></div>
+
+                    <!-- Entry 2 -->
+                    <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="japanFamily" data-repeat-index="2" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Family / Acquaintance 2</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                                <input type="text" name="japanFamilyName2" placeholder="Full Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                                <input type="text" name="japanFamilyRel2" placeholder="e.g. Friend" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <input type="text" name="japanFamilyDOBYear2" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBMonth2" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBDay2" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                                <input type="text" name="japanFamilyNat2" placeholder="Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                                <input type="text" name="japanFamilyWork2" placeholder="Workplace or School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Resident Card No. (在留カード番号)</label>
+                                <input type="text" name="japanFamilyCard2" placeholder="Card Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Entry 3 -->
+                    <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="japanFamily" data-repeat-index="3" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Family / Acquaintance 3</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                                <input type="text" name="japanFamilyName3" placeholder="Full Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                                <input type="text" name="japanFamilyRel3" placeholder="e.g. Cousin" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                                <div class="grid grid-cols-3 gap-1">
+                                    <input type="text" name="japanFamilyDOBYear3" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBMonth3" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    <input type="text" name="japanFamilyDOBDay3" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                                <input type="text" name="japanFamilyNat3" placeholder="Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                                <input type="text" name="japanFamilyWork3" placeholder="Workplace or School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Resident Card No. (在留カード番号)</label>
+                                <input type="text" name="japanFamilyCard3" placeholder="Card Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button type="button" onclick="switchTab('academic')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Academic & Work History <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 2 (様式a, p.2-4): Academic Record, Employment, Military, Gaps, Japanese Language, Certifications, Plan -->
+            <!-- ============================================================ -->
+            <div id="section-academic" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-book-open"></i> 2. Academic Record, Work History & Japanese Language (学歴・職歴・日本語学習歴)
+                </h2>
+
+                <!-- 16. Academic Record -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">16. Academic Record (学歴)</h3>
+
+                    <!-- School 1 -->
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="school" data-repeat-index="1">
+                        <h4 class="text-sm font-bold text-gray-700">School 1 (Latest / Current)</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">School Name (学校名)</label>
+                                <input type="text" name="schoolName1" placeholder="Name of School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch1FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch1FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch1ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch1ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="sch1Address" placeholder="School Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="sch1Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="school" data-add-i18n="addSchool"></div>
+
+                    <!-- School 2 -->
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="school" data-repeat-index="2" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">School 2</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">School Name (学校名)</label>
+                                <input type="text" name="schoolName2" placeholder="Name of School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch2FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch2FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch2ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch2ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="sch2Address" placeholder="School Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="sch2Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- School 3 -->
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="school" data-repeat-index="3" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">School 3</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">School Name (学校名)</label>
+                                <input type="text" name="schoolName3" placeholder="Name of School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch3FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch3FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch3ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch3ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="sch3Address" placeholder="School Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="sch3Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- School 4 -->
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="school" data-repeat-index="4" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">School 4</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">School Name (学校名)</label>
+                                <input type="text" name="schoolName4" placeholder="Name of School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch4FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch4FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="sch4ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="sch4ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="sch4Address" placeholder="School Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="sch4Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Enrollment Status & Qualification Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Enrollment Status ((1) 在籍状況)</label>
+                            <select name="enrollmentStatus" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="Graduated">Graduated (卒業)</option>
+                                <option value="Studying">Studying (在学中)</option>
+                                <option value="Temporary Absence">Temporary Absence (休学中)</option>
+                                <option value="Dropout">Dropout (中退)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Qualification ((2) 在籍区分)</label>
+                            <select name="qualification" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="High School">High School (高等学校)</option>
+                                <option value="University">University (大学)</option>
+                                <option value="Vocational School">Vocational School (専門学校)</option>
+                                <option value="2 Year College">2-year College (短期大学)</option>
+                                <option value="Graduate Master">Graduate School - Master (大学院修士)</option>
+                                <option value="Graduate Doctor">Graduate School - Doctor (大学院博士)</option>
+                                <option value="Junior High School">Junior High School (中学校)</option>
+                                <option value="Others">Others (その他)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Graduation Date -->
+                    <div class="grid grid-cols-3 gap-2 pt-2">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Graduation Year ((3))</label>
+                            <input type="text" name="gradYear" placeholder="YYYY" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Month</label>
+                            <input type="text" name="gradMonth" placeholder="MM" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Day</label>
+                            <input type="text" name="gradDay" placeholder="DD" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 17. Employment History -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">17. Employment History (職歴)</h3>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="employment" data-repeat-index="1">
+                        <h4 class="text-sm font-bold text-gray-700">Employer 1</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Company Name (会社名)</label>
+                                <input type="text" name="emp1Company" placeholder="Company Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp1FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp1FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp1ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp1ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="emp1Address" placeholder="Company Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="emp1Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="employment" data-add-i18n="addEmployment"></div>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="employment" data-repeat-index="2" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Employer 2</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Company Name (会社名)</label>
+                                <input type="text" name="emp2Company" placeholder="Company Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp2FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp2FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp2ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp2ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="emp2Address" placeholder="Company Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="emp2Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="employment" data-repeat-index="3" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Employer 3</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Company Name (会社名)</label>
+                                <input type="text" name="emp3Company" placeholder="Company Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp3FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp3FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp3ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp3ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="emp3Address" placeholder="Company Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="emp3Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="employment" data-repeat-index="4" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Employer 4</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Company Name (会社名)</label>
+                                <input type="text" name="emp4Company" placeholder="Company Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp4FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp4FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="emp4ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="emp4ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                                <input type="text" name="emp4Address" placeholder="Company Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="emp4Phone" placeholder="Phone Number" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 18. Military Service -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">18. Military Service (兵役)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Military Service (兵役)</label>
+                            <select name="militaryService" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="No">No (無)</option>
+                                <option value="Yes">Yes (有)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month / Day)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="militaryFromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="militaryFromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="militaryFromDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month / Day)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="militaryToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="militaryToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="militaryToDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 19. Explanation of gaps — shown only when sections 16-18's dates leave an
+                     uncovered gap; see app-ui.js updateGapVisibility() -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4" id="gapSection" style="display:none">
+                    <h3 class="text-lg font-bold text-blue-800">19. Explanation of Periods Not Covered Above (16-18に記入されていない期間の説明)</h3>
+                    <p class="text-xs text-gray-500 italic -mt-2">Shown automatically because there's a gap between your Academic Record, Employment History, and/or Military Service dates.</p>
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="gap" data-repeat-index="1">
+                        <h4 class="text-sm font-bold text-gray-700">Period 1</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="gap1FromYear" placeholder="From Year" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap1FromMonth" placeholder="From Month" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap1ToYear" placeholder="To Year" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap1ToMonth" placeholder="To Month" class="border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <textarea name="gap1Explanation" rows="2" placeholder="Explanation" class="w-full border border-gray-300 rounded p-2 text-sm"></textarea>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="gap" data-add-i18n="addGap"></div>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="gap" data-repeat-index="2" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Period 2</h4>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="text" name="gap2FromYear" placeholder="From Year" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap2FromMonth" placeholder="From Month" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap2ToYear" placeholder="To Year" class="border border-gray-300 rounded p-2 text-sm">
+                            <input type="text" name="gap2ToMonth" placeholder="To Month" class="border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <textarea name="gap2Explanation" rows="2" placeholder="Explanation" class="w-full border border-gray-300 rounded p-2 text-sm"></textarea>
+                    </div>
+                </div>
+
+                <!-- 20. Japanese Language Background -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">20. Japanese Language Educational Background (日本語学習歴)</h3>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="jpSchool" data-repeat-index="1">
+                        <h4 class="text-sm font-bold text-gray-700">Institution 1</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Institution Name (学校名)</label>
+                                <input type="text" name="jpSchool1Name" placeholder="Japanese Language School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="jpSchool1FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="jpSchool1FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="jpSchool1ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="jpSchool1ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (所在地)</label>
+                                <input type="text" name="jpSchool1Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="jpSchool1Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="jpSchool" data-add-i18n="addJpSchool"></div>
+
+                    <div class="space-y-3 bg-white p-4 rounded border" data-repeat-group="jpSchool" data-repeat-index="2" style="display:none">
+                        <h4 class="text-sm font-bold text-gray-700">Institution 2</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Institution Name (学校名)</label>
+                                <input type="text" name="jpSchool2Name" placeholder="Japanese Language School" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">From (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="jpSchool2FromYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="jpSchool2FromMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-gray-600 mb-1">To (Year / Month)</label>
+                                    <div class="grid grid-cols-2 gap-1">
+                                        <input type="text" name="jpSchool2ToYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                        <input type="text" name="jpSchool2ToMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Address (所在地)</label>
+                                <input type="text" name="jpSchool2Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話)</label>
+                                <input type="text" name="jpSchool2Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 21. Certifications about Japanese Language -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">21. Certifications about Japanese Language (日本語資格)</h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-3 rounded border space-y-2">
+                            <h4 class="text-xs font-bold text-gray-700">JLPT (日本語能力試験)</h4>
+                            <input type="text" name="jlptGrade" placeholder="Grade (級)" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="jlptYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="jlptMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="jlptDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <select name="jlptResult" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="Pass">Pass (合格)</option>
+                                <option value="Fail">Fail (不合格)</option>
+                            </select>
+                        </div>
+                        <div class="bg-white p-3 rounded border space-y-2">
+                            <h4 class="text-xs font-bold text-gray-700">J-TEST</h4>
+                            <input type="text" name="jtestGrade" placeholder="Grade (級)" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="jtestYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="jtestMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="jtestDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <select name="jtestResult" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="Pass">Pass (合格)</option>
+                                <option value="Fail">Fail (不合格)</option>
+                            </select>
+                        </div>
+                        <div class="bg-white p-3 rounded border space-y-2">
+                            <h4 class="text-xs font-bold text-gray-700">NAT-TEST</h4>
+                            <input type="text" name="natGrade" placeholder="Grade (級)" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="natYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="natMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="natDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <select name="natResult" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="Pass">Pass (合格)</option>
+                                <option value="Fail">Fail (不合格)</option>
+                            </select>
+                        </div>
+                        <div class="bg-white p-3 rounded border space-y-2">
+                            <h4 class="text-xs font-bold text-gray-700">Other Japanese Language Certification</h4>
+                            <input type="text" name="otherJpCert" placeholder="Name / details" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 22. Other Certifications -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">22. Other Certifications (その他の資格)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-white p-3 rounded border space-y-2" data-repeat-group="otherCert" data-repeat-index="1">
+                            <h4 class="text-xs font-bold text-gray-700">Certification 1</h4>
+                            <input type="text" name="otherCert1Name" placeholder="Name of Test / Certification" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="otherCert1Year" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="otherCert1Month" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="otherCert1Day" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <select name="otherCert1Result" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="Pass">Pass (合格)</option>
+                                    <option value="Fail">Fail (不合格)</option>
+                                </select>
+                                <input type="text" name="otherCert1Score" placeholder="Score (点数)" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div class="bg-white p-3 rounded border space-y-2" data-repeat-group="otherCert" data-repeat-index="2" style="display:none">
+                            <h4 class="text-xs font-bold text-gray-700">Certification 2</h4>
+                            <input type="text" name="otherCert2Name" placeholder="Name of Test / Certification" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="otherCert2Year" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="otherCert2Month" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="otherCert2Day" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-1">
+                                <select name="otherCert2Result" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="Pass">Pass (合格)</option>
+                                    <option value="Fail">Fail (不合格)</option>
+                                </select>
+                                <input type="text" name="otherCert2Score" placeholder="Score (点数)" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="repeat-add" data-repeat-group="otherCert" data-add-i18n="addOtherCert"></div>
+                </div>
+
+                <!-- 23. Plan after graduation -->
+                <div class="bg-gray-50 p-6 rounded-lg border space-y-4">
+                    <h3 class="text-lg font-bold text-blue-800">23. Plan After Graduation (本校卒業後の予定)</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">Plan</label>
+                            <select name="planAfterGraduation" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="Return">Return to Homeland (帰国)</option>
+                                <option value="FurtherStudy">Go on to School in Japan (日本での進学)</option>
+                                <option value="Others">Others (その他)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">If Further Study: School Type</label>
+                            <select name="planSchoolType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                <option value="GraduateSchool">Graduate School (大学院)</option>
+                                <option value="University">University (大学)</option>
+                                <option value="VocationalSchool">Vocational School (専門学校)</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-semibold text-gray-700 mb-1">If Others: Details</label>
+                            <input type="text" name="planOthers" placeholder="Details" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('appForm')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('essay')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Study Purpose <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 3 (様式a, p.5): Purpose of studying + signature -->
+            <!-- ============================================================ -->
+            <div id="section-essay" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-fancy"></i> 3. Purpose of Studying in Japan & Declaration Signature
+                </h2>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">24. Purpose of Studying in Japan (留学志望理由)</label>
+                    <p class="text-xs text-gray-500 mb-2">Reasons for studying Japanese and plans after graduation, in your own words.</p>
+                    <textarea name="purposeEssay" rows="10" placeholder="Write your reasons for studying Japanese and your plans after graduation..." class="w-full border border-gray-300 rounded p-3 text-sm"></textarea>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Declaration Date (年月日)</label>
+                        <input type="text" name="essaySignDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('academic')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('studentPledge')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Declaration (Student) <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 4 (様式b, p.6): Declaration Form - For Student -->
+            <!-- ============================================================ -->
+            <div id="section-studentPledge" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract"></i> 4. Declaration Form - For Student (誓約書 様式&lt;b&gt;)
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Name of Applicant (Synced)</label>
+                        <input type="text" name="pledgeName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="pledgeNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="pledgeDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="pledgeDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="pledgeDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Date of Signature (署名日)</label>
+                        <input type="text" name="pledgeDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('essay')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('dormPledge')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Dormitory <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 5 (様式c, p.7): Declaration Form about a Dormitory -->
+            <!-- ============================================================ -->
+            <div id="section-dormPledge" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-house-chimney"></i> 5. Declaration Form about a Dormitory (入寮誓約書 様式&lt;c&gt;)
+                </h2>
+
+                <h3 class="text-sm font-bold text-gray-700">Applicant</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Name of Applicant (Synced)</label>
+                        <input type="text" name="dormName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="dormNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="dormDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="dormDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="dormDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Applicant's Signature Date</label>
+                        <input type="text" name="dormDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <h3 class="text-sm font-bold text-gray-700 pt-4 border-t">Guarantor (保証人)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Name (保証人氏名)</label>
+                        <input type="text" name="dormGuarantorName" data-sync="guarantorName" placeholder="Guarantor Name" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Relationship to Applicant</label>
+                        <input type="text" name="dormGuarantorRelationship" data-sync="guarantorRelationship" placeholder="e.g. Father" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Nationality</label>
+                        <input type="text" name="dormGuarantorNationality" data-sync="guarantorNationality" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Myanmar NRC No.</label>
+                        <div class="grid grid-cols-4 gap-1">
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                <select name="dormGuarantorNrcRegion" data-sync="guarantorNrcRegion" data-nrc-township-target="nrcTsp_dormGuarantor" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="၁/">1 — ၁</option>
+                                    <option value="၂/">2 — ၂</option>
+                                    <option value="၃/">3 — ၃</option>
+                                    <option value="၄/">4 — ၄</option>
+                                    <option value="၅/">5 — ၅</option>
+                                    <option value="၆/">6 — ၆</option>
+                                    <option value="၇/">7 — ၇</option>
+                                    <option value="၈/">8 — ၈</option>
+                                    <option value="၉/">9 — ၉</option>
+                                    <option value="၁၀/">10 — ၁၀</option>
+                                    <option value="၁၁/">11 — ၁၁</option>
+                                    <option value="၁၂/">12 — ၁၂</option>
+                                    <option value="၁၃/">13 — ၁၃</option>
+                                    <option value="၁၄/">14 — ၁၄</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                <select name="dormGuarantorNrcTownship" data-sync="guarantorNrcTownship" id="nrcTsp_dormGuarantor" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                <select name="dormGuarantorNrcType" data-sync="guarantorNrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                    <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                    <option value="(ပြု)">(ပြု) Naturalized</option>
+                                    <option value="(သ)">(သ)</option>
+                                    <option value="(သီ)">(သီ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                <input type="text" name="dormGuarantorNrcDigits" data-sync="guarantorNrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="dormGuarantorDOBYear" data-sync="guarantorBirthYear" placeholder="Year" class="border border-gray-300 rounded p-2">
+                        <input type="text" name="dormGuarantorDOBMonth" data-sync="guarantorBirthMonth" placeholder="Month" class="border border-gray-300 rounded p-2">
+                        <input type="text" name="dormGuarantorDOBDay" data-sync="guarantorBirthDay" placeholder="Day" class="border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Address</label>
+                        <input type="text" name="dormGuarantorAddress" data-sync="guarantorAddress" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Phone Number</label>
+                        <input type="text" name="dormGuarantorPhone" data-sync="guarantorPhone" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor's Signature Date</label>
+                        <input type="text" name="dormGuarantorDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('studentPledge')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('finStudent')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Financial Support <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 6 (様式d, p.8): Financial Support Statement - For Student -->
+            <!-- ============================================================ -->
+            <div id="section-finStudent" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-wallet"></i> 6. Financial Support Statement - For Student (経費支弁書 様式&lt;d&gt;)
+                </h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Applicant Name (Synced)</label>
+                        <input type="text" name="supportName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sex (Synced)</label>
+                        <input type="text" name="supportSex" data-sync="sex" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="supportNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="supportDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="supportDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="supportDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Tuition per Year (学費/年)</label>
+                        <input type="text" name="tuitionAmount" placeholder="e.g. 750,000 Yen" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Living Expenses per Month (生活費/月)</label>
+                        <input type="text" name="livingAmount" placeholder="e.g. 80,000 Yen" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Financial Support Procedure (支弁方法)</label>
+                        <textarea name="supportProcedure" rows="3" placeholder="Bank remittance, savings, etc." class="w-full border border-gray-300 rounded p-2"></textarea>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Student's Signature Date</label>
+                        <input type="text" name="finStudentDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <h3 class="text-sm font-bold text-gray-700 pt-4 border-t">Guarantor (保証人)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Name</label>
+                        <input type="text" name="finGuarantorName" data-sync="guarantorName" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Relationship to Applicant</label>
+                        <input type="text" name="finGuarantorRelationship" data-sync="guarantorRelationship" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Myanmar NRC No.</label>
+                        <div class="grid grid-cols-4 gap-1">
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                <select name="finGuarantorNrcRegion" data-sync="guarantorNrcRegion" data-nrc-township-target="nrcTsp_finGuarantor" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="၁/">1 — ၁</option>
+                                    <option value="၂/">2 — ၂</option>
+                                    <option value="၃/">3 — ၃</option>
+                                    <option value="၄/">4 — ၄</option>
+                                    <option value="၅/">5 — ၅</option>
+                                    <option value="၆/">6 — ၆</option>
+                                    <option value="၇/">7 — ၇</option>
+                                    <option value="၈/">8 — ၈</option>
+                                    <option value="၉/">9 — ၉</option>
+                                    <option value="၁၀/">10 — ၁၀</option>
+                                    <option value="၁၁/">11 — ၁၁</option>
+                                    <option value="၁၂/">12 — ၁၂</option>
+                                    <option value="၁၃/">13 — ၁၃</option>
+                                    <option value="၁၄/">14 — ၁၄</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                <select name="finGuarantorNrcTownship" data-sync="guarantorNrcTownship" id="nrcTsp_finGuarantor" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                <select name="finGuarantorNrcType" data-sync="guarantorNrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                    <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                    <option value="(ပြု)">(ပြု) Naturalized</option>
+                                    <option value="(သ)">(သ)</option>
+                                    <option value="(သီ)">(သီ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                <input type="text" name="finGuarantorNrcDigits" data-sync="guarantorNrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Address</label>
+                        <input type="text" name="finGuarantorAddress" data-sync="guarantorAddress" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor Phone Number</label>
+                        <input type="text" name="finGuarantorPhone" data-sync="guarantorPhone" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Guarantor's Signature Date</label>
+                        <input type="text" name="finGuarantorDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('dormPledge')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('fundsExplain')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Funds Formation <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 7 (様式e, p.9): Explanation of Funds Formation Process -->
+            <!-- ============================================================ -->
+            <div id="section-fundsExplain" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> 7. Explanation of Funds Formation Process (資金形成経緯の説明書 様式&lt;e&gt;)
+                </h2>
+                <p class="text-xs text-gray-500">Addressed to the Director General of Fukuoka Regional Immigration Bureau.</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Applicant Name (Synced)</label>
+                        <input type="text" name="fundsName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sex (Synced)</label>
+                        <input type="text" name="fundsSex" data-sync="sex" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="fundsNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="fundsDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="fundsDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="fundsDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Explanation of how expenses during stay in Japan are prepared</label>
+                    <textarea name="fundsExplanation" rows="8" placeholder="Explain how you will prepare the funds needed for your stay in Japan..." class="w-full border border-gray-300 rounded p-3 text-sm"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Signature Date</label>
+                        <input type="text" name="fundsDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('finStudent')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('finSupporter')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Pledge of Support <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 8 (様式g, p.10): Pledge of Support - For Financial Supporter -->
+            <!-- ============================================================ -->
+            <div id="section-finSupporter" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-hand-holding-dollar"></i> 8. Pledge of Support - For Financial Supporter (誓約書(経費支弁者用) 様式&lt;g&gt;)
+                </h2>
+
+                <h3 class="text-sm font-bold text-gray-700">Applicant</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Applicant Name (Synced)</label>
+                        <input type="text" name="supporterAppName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="supporterAppNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="supporterAppDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="supporterAppDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="supporterAppDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                </div>
+
+                <h3 class="text-sm font-bold text-gray-700 pt-4 border-t">Financial Supporter (経費支弁者)</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Financial Supporter's Name</label>
+                        <input type="text" name="supporterName" data-sync="guarantorName" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Supporter Nationality</label>
+                        <input type="text" name="supporterNationality" data-sync="guarantorNationality" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Supporter Myanmar NRC No.</label>
+                        <div class="grid grid-cols-4 gap-1">
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                <select name="supporterNrcRegion" data-sync="guarantorNrcRegion" data-nrc-township-target="nrcTsp_supporter" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="၁/">1 — ၁</option>
+                                    <option value="၂/">2 — ၂</option>
+                                    <option value="၃/">3 — ၃</option>
+                                    <option value="၄/">4 — ၄</option>
+                                    <option value="၅/">5 — ၅</option>
+                                    <option value="၆/">6 — ၆</option>
+                                    <option value="၇/">7 — ၇</option>
+                                    <option value="၈/">8 — ၈</option>
+                                    <option value="၉/">9 — ၉</option>
+                                    <option value="၁၀/">10 — ၁၀</option>
+                                    <option value="၁၁/">11 — ၁၁</option>
+                                    <option value="၁၂/">12 — ၁၂</option>
+                                    <option value="၁၃/">13 — ၁၃</option>
+                                    <option value="၁၄/">14 — ၁၄</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                <select name="supporterNrcTownship" data-sync="guarantorNrcTownship" id="nrcTsp_supporter" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                <select name="supporterNrcType" data-sync="guarantorNrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                    <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                    <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                    <option value="(ပြု)">(ပြု) Naturalized</option>
+                                    <option value="(သ)">(သ)</option>
+                                    <option value="(သီ)">(သီ)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                <input type="text" name="supporterNrcDigits" data-sync="guarantorNrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="supporterDOBYear" data-sync="guarantorBirthYear" placeholder="Year" class="border border-gray-300 rounded p-2">
+                        <input type="text" name="supporterDOBMonth" data-sync="guarantorBirthMonth" placeholder="Month" class="border border-gray-300 rounded p-2">
+                        <input type="text" name="supporterDOBDay" data-sync="guarantorBirthDay" placeholder="Day" class="border border-gray-300 rounded p-2">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Supporter Address</label>
+                        <input type="text" name="supporterAddress" data-sync="guarantorAddress" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Supporter Phone Number</label>
+                        <input type="text" name="supporterPhone" data-sync="guarantorPhone" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Signature Date</label>
+                        <input type="text" name="supporterDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('fundsExplain')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <button type="button" onclick="switchTab('family')" class="bg-blue-900 text-white px-6 py-2 rounded hover:bg-blue-800 transition">Next: Family List <i class="fa-solid fa-arrow-right ml-2"></i></button>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- SECTION 9 (様式h, p.11): Family Members List -->
+            <!-- ============================================================ -->
+            <div id="section-family" class="form-section space-y-6 hidden">
+                <h2 class="text-xl font-bold text-blue-900 border-b pb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-users"></i> 9. Family Members List (家族一覧表 様式&lt;h&gt;)
+                </h2>
+                <p class="text-xs text-gray-500">Spouse, parents, siblings, persons who live with the applicant, and the financial supporter.</p>
+
+                <!-- Family Entry 1 -->
+                <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="family" data-repeat-index="1">
+                    <h4 class="text-sm font-bold text-gray-700">① Family Member 1</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                            <input type="text" name="fam1Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                            <input type="text" name="fam1Relationship" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="fam1DOBYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam1DOBMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam1DOBDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                            <input type="text" name="fam1Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">ID Number (身分証明書番号)</label>
+                            <input type="text" name="fam1IDNumber" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Myanmar NRC No. (if applicable)</label>
+                            <div class="grid grid-cols-4 gap-1">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                    <select name="fam1NrcRegion" data-nrc-township-target="nrcTsp_fam1" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="၁/">1 — ၁</option>
+                                        <option value="၂/">2 — ၂</option>
+                                        <option value="၃/">3 — ၃</option>
+                                        <option value="၄/">4 — ၄</option>
+                                        <option value="၅/">5 — ၅</option>
+                                        <option value="၆/">6 — ၆</option>
+                                        <option value="၇/">7 — ၇</option>
+                                        <option value="၈/">8 — ၈</option>
+                                        <option value="၉/">9 — ၉</option>
+                                        <option value="၁၀/">10 — ၁၀</option>
+                                        <option value="၁၁/">11 — ၁၁</option>
+                                        <option value="၁၂/">12 — ၁၂</option>
+                                        <option value="၁၃/">13 — ၁၃</option>
+                                        <option value="၁၄/">14 — ၁၄</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                    <select name="fam1NrcTownship" id="nrcTsp_fam1" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                    <select name="fam1NrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                        <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                        <option value="(ပြု)">(ပြု) Naturalized</option>
+                                        <option value="(သ)">(သ)</option>
+                                        <option value="(သီ)">(သီ)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                    <input type="text" name="fam1NrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話番号)</label>
+                            <input type="text" name="fam1Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                            <input type="text" name="fam1Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                            <input type="text" name="fam1Workplace" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail</label>
+                            <input type="email" name="fam1Email" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="repeat-add" data-repeat-group="family" data-add-i18n="addFamily"></div>
+
+                <!-- Family Entry 2 -->
+                <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="family" data-repeat-index="2" style="display:none">
+                    <h4 class="text-sm font-bold text-gray-700">② Family Member 2</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                            <input type="text" name="fam2Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                            <input type="text" name="fam2Relationship" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="fam2DOBYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam2DOBMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam2DOBDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                            <input type="text" name="fam2Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">ID Number (身分証明書番号)</label>
+                            <input type="text" name="fam2IDNumber" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Myanmar NRC No. (if applicable)</label>
+                            <div class="grid grid-cols-4 gap-1">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                    <select name="fam2NrcRegion" data-nrc-township-target="nrcTsp_fam2" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="၁/">1 — ၁</option>
+                                        <option value="၂/">2 — ၂</option>
+                                        <option value="၃/">3 — ၃</option>
+                                        <option value="၄/">4 — ၄</option>
+                                        <option value="၅/">5 — ၅</option>
+                                        <option value="၆/">6 — ၆</option>
+                                        <option value="၇/">7 — ၇</option>
+                                        <option value="၈/">8 — ၈</option>
+                                        <option value="၉/">9 — ၉</option>
+                                        <option value="၁၀/">10 — ၁၀</option>
+                                        <option value="၁၁/">11 — ၁၁</option>
+                                        <option value="၁၂/">12 — ၁၂</option>
+                                        <option value="၁၃/">13 — ၁၃</option>
+                                        <option value="၁၄/">14 — ၁၄</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                    <select name="fam2NrcTownship" id="nrcTsp_fam2" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                    <select name="fam2NrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                        <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                        <option value="(ပြု)">(ပြု) Naturalized</option>
+                                        <option value="(သ)">(သ)</option>
+                                        <option value="(သီ)">(သီ)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                    <input type="text" name="fam2NrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話番号)</label>
+                            <input type="text" name="fam2Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                            <input type="text" name="fam2Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                            <input type="text" name="fam2Workplace" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail</label>
+                            <input type="email" name="fam2Email" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family Entry 3 -->
+                <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="family" data-repeat-index="3" style="display:none">
+                    <h4 class="text-sm font-bold text-gray-700">③ Family Member 3</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                            <input type="text" name="fam3Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                            <input type="text" name="fam3Relationship" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="fam3DOBYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam3DOBMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam3DOBDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                            <input type="text" name="fam3Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">ID Number (身分証明書番号)</label>
+                            <input type="text" name="fam3IDNumber" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Myanmar NRC No. (if applicable)</label>
+                            <div class="grid grid-cols-4 gap-1">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                    <select name="fam3NrcRegion" data-nrc-township-target="nrcTsp_fam3" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="၁/">1 — ၁</option>
+                                        <option value="၂/">2 — ၂</option>
+                                        <option value="၃/">3 — ၃</option>
+                                        <option value="၄/">4 — ၄</option>
+                                        <option value="၅/">5 — ၅</option>
+                                        <option value="၆/">6 — ၆</option>
+                                        <option value="၇/">7 — ၇</option>
+                                        <option value="၈/">8 — ၈</option>
+                                        <option value="၉/">9 — ၉</option>
+                                        <option value="၁၀/">10 — ၁၀</option>
+                                        <option value="၁၁/">11 — ၁၁</option>
+                                        <option value="၁၂/">12 — ၁၂</option>
+                                        <option value="၁၃/">13 — ၁၃</option>
+                                        <option value="၁၄/">14 — ၁၄</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                    <select name="fam3NrcTownship" id="nrcTsp_fam3" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                    <select name="fam3NrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                        <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                        <option value="(ပြု)">(ပြု) Naturalized</option>
+                                        <option value="(သ)">(သ)</option>
+                                        <option value="(သီ)">(သီ)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                    <input type="text" name="fam3NrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話番号)</label>
+                            <input type="text" name="fam3Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                            <input type="text" name="fam3Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                            <input type="text" name="fam3Workplace" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail</label>
+                            <input type="email" name="fam3Email" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Family Entry 4 -->
+                <div class="bg-gray-50 p-4 rounded-lg border space-y-3" data-repeat-group="family" data-repeat-index="4" style="display:none">
+                    <h4 class="text-sm font-bold text-gray-700">④ Family Member 4</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Name (氏名)</label>
+                            <input type="text" name="fam4Name" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Relationship (続柄)</label>
+                            <input type="text" name="fam4Relationship" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Date of Birth (生年月日)</label>
+                            <div class="grid grid-cols-3 gap-1">
+                                <input type="text" name="fam4DOBYear" placeholder="YYYY" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam4DOBMonth" placeholder="MM" class="border border-gray-300 rounded p-2 text-sm">
+                                <input type="text" name="fam4DOBDay" placeholder="DD" class="border border-gray-300 rounded p-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nationality (国籍)</label>
+                            <input type="text" name="fam4Nationality" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">ID Number (身分証明書番号)</label>
+                            <input type="text" name="fam4IDNumber" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Myanmar NRC No. (if applicable)</label>
+                            <div class="grid grid-cols-4 gap-1">
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Region</label>
+                                    <select name="fam4NrcRegion" data-nrc-township-target="nrcTsp_fam4" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="၁/">1 — ၁</option>
+                                        <option value="၂/">2 — ၂</option>
+                                        <option value="၃/">3 — ၃</option>
+                                        <option value="၄/">4 — ၄</option>
+                                        <option value="၅/">5 — ၅</option>
+                                        <option value="၆/">6 — ၆</option>
+                                        <option value="၇/">7 — ၇</option>
+                                        <option value="၈/">8 — ၈</option>
+                                        <option value="၉/">9 — ၉</option>
+                                        <option value="၁၀/">10 — ၁၀</option>
+                                        <option value="၁၁/">11 — ၁၁</option>
+                                        <option value="၁၂/">12 — ၁၂</option>
+                                        <option value="၁၃/">13 — ၁၃</option>
+                                        <option value="၁၄/">14 — ၁၄</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Township</label>
+                                    <select name="fam4NrcTownship" id="nrcTsp_fam4" class="w-full border border-gray-300 rounded p-2 text-sm"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Type</label>
+                                    <select name="fam4NrcType" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                        <option value="(နိုင်)">(နိုင်) Citizen</option>
+                                        <option value="(ဧည့်)">(ဧည့်) Associate</option>
+                                        <option value="(ပြု)">(ပြု) Naturalized</option>
+                                        <option value="(သ)">(သ)</option>
+                                        <option value="(သီ)">(သီ)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-[10px] text-gray-500 mb-0.5">Serial No.</label>
+                                    <input type="text" name="fam4NrcDigits" maxlength="6" placeholder="123456" class="w-full border border-gray-300 rounded p-2 text-sm">
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Phone Number (電話番号)</label>
+                            <input type="text" name="fam4Phone" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Address (住所)</label>
+                            <input type="text" name="fam4Address" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Work / School (勤務先/通学先)</label>
+                            <input type="text" name="fam4Workplace" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail</label>
+                            <input type="email" name="fam4Email" class="w-full border border-gray-300 rounded p-2 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Declaration footer -->
+                <div class="border-t pt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Applicant Name (Synced)</label>
+                        <input type="text" name="famApplicantName" data-sync="name" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Sex (Synced)</label>
+                        <input type="text" name="famSex" data-sync="sex" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Nationality (Synced)</label>
+                        <input type="text" name="famNationality" data-sync="nationality" class="w-full border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <input type="text" name="famDOBYear" data-sync="birthYear" placeholder="Year" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="famDOBMonth" data-sync="birthMonth" placeholder="Month" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                        <input type="text" name="famDOBDay" data-sync="birthDay" placeholder="Day" class="border border-gray-300 rounded p-2 bg-gray-50" readonly>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-semibold text-gray-700 mb-1">Declaration Signature Date</label>
+                        <input type="text" name="famDeclareDate" placeholder="YYYY / MM / DD" class="w-full border border-gray-300 rounded p-2">
+                    </div>
+                </div>
+
+                <div class="flex justify-between pt-4">
+                    <button type="button" onclick="switchTab('finSupporter')" class="bg-gray-300 text-gray-700 px-6 py-2 rounded hover:bg-gray-400 transition"><i class="fa-solid fa-arrow-left mr-2"></i> Previous</button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="generateXLSX()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-500 transition shadow"><i class="fa-solid fa-file-excel mr-2"></i> Download .xlsx</button>
+                        <button type="button" onclick="generatePDF()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-500 transition shadow"><i class="fa-solid fa-file-pdf mr-2"></i> Download .pdf</button>
+                    </div>
+                </div>
+            </div>
+
+        </form>
+        </div>
+    </main>
+
+    <!-- JavaScript Script Link -->
+    <script src="script.js"></script>
+    <script src="app-ui.js"></script>
+</body>
+</html>

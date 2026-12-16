@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>納税証明書 (緬和翻訳文) Form</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-gray: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #0f172a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #cbd5e1;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        /* Left Side: Modern Form Container */
+        .form-container {
+            width: 440px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            max-height: 92vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .form-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .form-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary-color);
+            margin: 20px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #eff6ff;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 13px;
+            outline: none;
+            transition: all 0.2s ease;
+            background-color: #f8fafc;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+        }
+
+        .action-buttons {
+            margin-top: 24px;
+        }
+
+        .btn-print {
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .btn-print:hover {
+            background: #1d4ed8;
+        }
+
+        /* Right Side: Document View */
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm 15mm;
+            background: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+            font-family: "MS Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #000;
+        }
+
+        .header-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .top-info {
+            margin-bottom: 20px;
+        }
+
+        .dept-header {
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .doc-meta {
+            text-align: right;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .subject {
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .content-body {
+            text-indent: 1em;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .unit-label {
+            text-align: right;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+
+        .tax-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .tax-table th, .tax-table td {
+            border: 1px solid #000;
+            padding: 6px 4px;
+            font-size: 12px;
+        }
+
+        .tax-table th {
+            font-weight: normal;
+        }
+
+        .officer-signature {
+            text-align: right;
+            margin-right: 40px;
+            margin-bottom: 40px;
+            line-height: 1.4;
+        }
+
+        .translator-section {
+            padding-top: 10px;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                display: block;
+            }
+            .form-container {
+                display: none;
+            }
+            .a4-container {
+                box-shadow: none;
+                width: 100%;
+                height: 100%;
+                padding: 15mm;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+
+<!-- Clear & Clean Input Form -->
+<div class="form-container">
+    <div class="form-header">
+        <h2>Tax Certificate Input</h2>
+    </div>
+
+    <div class="section-title">1. Location & Registration</div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Township (JP)</label>
+            <input type="text" id="inp_township" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Region (JP)</label>
+            <input type="text" id="inp_region" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Letter Short No.</label>
+            <input type="text" id="inp_letter_short" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Letter Code (Full)</label>
+            <input type="text" id="inp_letter_ja" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Certificate Date</label>
+        <input type="text" id="inp_cert_date" value="" oninput="syncForm()">
+    </div>
+
+    <div class="section-title">2. Business & Sponsor Details</div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Business Name</label>
+            <input type="text" id="inp_biz_name" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Business Type</label>
+            <input type="text" id="inp_biz_type" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Sponsor Name (Kana)</label>
+            <input type="text" id="inp_sponsor_kana" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Sponsor NRC</label>
+            <input type="text" id="inp_sponsor_nrc" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Fiscal Years Phrase</label>
+        <input type="text" id="inp_fy_phrase" value="" oninput="syncForm()">
+    </div>
+
+    <div class="section-title">3. Tax Records Table</div>
+    <div class="form-group">
+        <label>Year 1 (FY | Income | Tax)</label>
+        <div class="grid-3">
+            <input type="text" id="inp_fy1_label" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy1_income" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy1_tax" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Year 2 (FY | Income | Tax)</label>
+        <div class="grid-3">
+            <input type="text" id="inp_fy2_label" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy2_income" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy2_tax" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>Year 3 (FY | Income | Tax)</label>
+        <div class="grid-3">
+            <input type="text" id="inp_fy3_label" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy3_income" value="" oninput="syncForm()">
+            <input type="text" id="inp_fy3_tax" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="section-title">4. Signatures & Translator</div>
+    <div class="form-group">
+        <label>Tax Officer Name</label>
+        <input type="text" id="inp_officer" value="" oninput="syncForm()">
+    </div>
+
+    <div class="form-group">
+        <label>Translator Name (Kana)</label>
+        <input type="text" id="inp_trans_name_kana" value="" oninput="syncForm()">
+    </div>
+
+    <div class="form-group">
+        <label>Translator Name & Qualification (EN)</label>
+        <input type="text" id="inp_trans_name_en" value="" oninput="syncForm()">
+    </div>
+
+    <div class="form-group">
+        <label>Translation Date</label>
+        <input type="text" id="inp_trans_date" value="" oninput="syncForm()">
+    </div>
+
+    <div class="action-buttons" style="display: flex; gap: 10px;">
+        <button class="btn-print" onclick="saveToDatabase()" style="background: #10b981;">Save to DB</button>
+        <button class="btn-print" onclick="window.print()">Print / PDF</button>
+    </div>
+</div>
+
+<!-- Right Side A4 Document View -->
+<div class="a4-container">
+    <div class="header-title">＜緬和翻訳文＞</div>
+    
+    <div class="top-info">
+        <span id="out_township1">ピンウールイン</span>地区内国歳入局の丸印あり<br>
+        捺印内番号：<span id="out_letter_short">456</span>  日付：<span id="out_cert_date1">2026年9月21日</span>
+    </div>
+
+    <div class="dept-header">
+        計画財務省<br>
+        内国歳入局<br>
+        地区税務署<br>
+        <span id="out_region">マンダレー管区</span>、<span id="out_township2">ピンウールイン</span>地区
+    </div>
+
+    <div class="doc-meta">
+        書類コード：<span id="out_letter_ja">パタカ/パウラワガカ/456</span><br>
+        日付：<span id="out_cert_date2">2026年9月21日</span>
+    </div>
+
+    <div class="subject">
+        件名：課税された税金全額を納税したこと証明書
+    </div>
+
+    <div class="content-body">
+        この事項に関して「<span id="out_biz_name"> (事業名) </span>」<span id="out_biz_type"> (事業種別) </span>のオーナーである<span id="out_sponsor_kana"> (氏名) </span>、国民登録証書番号：<span id="out_sponsor_nrc"> (NRC番号) </span>の所持者、は<span id="out_fy_phrase"> (対象年度) </span>に課税された税金を全額納税したことを証明します。<span id="out_sponsor_kana2"> (氏名) </span>の各年度の納税額は次の通りである。
+    </div>
+
+    <div class="unit-label">単位：チャット</div>
+
+    <table class="tax-table">
+        <thead>
+            <tr>
+                <th style="width: 10%;">番号</th>
+                <th style="width: 25%;">経済年度</th>
+                <th style="width: 25%;">年収入額</th>
+                <th style="width: 25%;">納税額</th>
+                <th style="width: 15%;">備考</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>1</td>
+                <td><span id="out_fy1_label">2023-2024</span></td>
+                <td><span id="out_fy1_income">80,340,000</span></td>
+                <td><span id="out_fy1_tax">4,017,000</span></td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td><span id="out_fy2_label">2024-2025</span></td>
+                <td><span id="out_fy2_income">83,000,000</span></td>
+                <td><span id="out_fy2_tax">4,150,000</span></td>
+                <td>-</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td><span id="out_fy3_label">2025-2026</span></td>
+                <td><span id="out_fy3_income">84,900,000</span></td>
+                <td><span id="out_fy3_tax">4,245,000</span></td>
+                <td>-</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="officer-signature">
+        署名あり<br>
+        （<span id="out_officer">ウ・ミンチェイン</span>）<br>
+        地区税務官<br>
+        内国歳入局<br>
+        <span id="out_township3">ピンウールイン</span>地区
+    </div>
+
+    <div class="translator-section">
+        Translated by: 翻訳者：<br>
+        <span id="out_trans_name_kana">ウ・ミンマウン</span><br>
+        <span id="out_trans_name_en">U Lwin Maung Maung B.A(English), R.I.D, D.A.H</span><br>
+        Waseda Japanese School, Koenji, Tokyo, Japan.<br>
+        Bagan Translation Services<br>
+        No. 138-148, Rm 38, 3rd fl, Mahabandoola Garden Street,<br>
+        Kyauktada Township, Yangon, Myanmar.<br>
+        電話：09-4200-39787, 09-2500-58837<br>
+        電子メール：baganhonyaku@gmail.com<br><br>
+        作成：<span id="out_trans_date">令和8年9月22日 火曜日</span>
+    </div>
+</div>
+
+<script>
+    // User က Input မဖြည့်ရသေးရင် ပေါ်နေမယ့် Placeholder Default စာသားများ
+    function getValue(id, defaultValue) {
+        const val = document.getElementById(id).value.trim();
+        return val !== '' ? val : defaultValue;
+    }
+    async function saveToDatabase() {
+        const payload = {
+            form_type: 'japanese',
+            township: document.getElementById('inp_township').value,
+            region: document.getElementById('inp_region').value,
+            letter_short: document.getElementById('inp_letter_short').value,
+            letter_code: document.getElementById('inp_letter_ja').value,
+            cert_date: document.getElementById('inp_cert_date').value,
+            business_name: document.getElementById('inp_biz_name').value,
+            business_type: document.getElementById('inp_biz_type').value,
+            sponsor_name: document.getElementById('inp_sponsor_kana').value,
+            sponsor_nrc: document.getElementById('inp_sponsor_nrc').value,
+            fy_phrase: document.getElementById('inp_fy_phrase').value,
+            fy1_label: document.getElementById('inp_fy1_label').value,
+            fy1_income: document.getElementById('inp_fy1_income').value,
+            fy1_tax: document.getElementById('inp_fy1_tax').value,
+            fy2_label: document.getElementById('inp_fy2_label').value,
+            fy2_income: document.getElementById('inp_fy2_income').value,
+            fy2_tax: document.getElementById('inp_fy2_tax').value,
+            fy3_label: document.getElementById('inp_fy3_label').value,
+            fy3_income: document.getElementById('inp_fy3_income').value,
+            fy3_tax: document.getElementById('inp_fy3_tax').value,
+            officer_name: document.getElementById('inp_officer').value,
+            translator_info: document.getElementById('inp_trans_name_kana').value
+        };
+
+        try {
+            const response = await fetch('/school/api/save-tax-certificate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert('Tax certificate saved to database successfully!');
+            } else {
+                alert('Error: ' + result.error);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Server connection failed!');
+        }
+    }
+
+    function syncForm() {
+        // 1. Township, Region & Document Meta
+        const township = getValue('inp_township', '(地区名)');
+        document.getElementById('out_township1').innerText = township;
+        document.getElementById('out_township2').innerText = township;
+        document.getElementById('out_township3').innerText = township;
+
+        document.getElementById('out_region').innerText = getValue('inp_region', '(管区名)');
+        document.getElementById('out_letter_short').innerText = getValue('inp_letter_short', '(番号)');
+        document.getElementById('out_letter_ja').innerText = getValue('inp_letter_ja', '(書類コード)');
+        
+        const certDate = getValue('inp_cert_date', '(発行日付)');
+        document.getElementById('out_cert_date1').innerText = certDate;
+        document.getElementById('out_cert_date2').innerText = certDate;
+
+        // 2. Business & Sponsor Information (စာပိုဒ်ထဲက အရေးကြီး အပိုင်း)
+        document.getElementById('out_biz_name').innerText = getValue('inp_biz_name', ' (事業名) ');
+        document.getElementById('out_biz_type').innerText = getValue('inp_biz_type', ' (事業種別) ');
+        
+        const sponsorKana = getValue('inp_sponsor_kana', ' (氏名) ');
+        document.getElementById('out_sponsor_kana').innerText = sponsorKana;
+        document.getElementById('out_sponsor_kana2').innerText = sponsorKana;
+
+        document.getElementById('out_sponsor_nrc').innerText = getValue('inp_sponsor_nrc', ' (NRC番号) ');
+        document.getElementById('out_fy_phrase').innerText = getValue('inp_fy_phrase', ' (対象年度) ');
+
+        // 3. Tax Table Records
+        document.getElementById('out_fy1_label').innerText = getValue('inp_fy1_label', '-');
+        document.getElementById('out_fy1_income').innerText = getValue('inp_fy1_income', '-');
+        document.getElementById('out_fy1_tax').innerText = getValue('inp_fy1_tax', '-');
+
+        document.getElementById('out_fy2_label').innerText = getValue('inp_fy2_label', '-');
+        document.getElementById('out_fy2_income').innerText = getValue('inp_fy2_income', '-');
+        document.getElementById('out_fy2_tax').innerText = getValue('inp_fy2_tax', '-');
+
+        document.getElementById('out_fy3_label').innerText = getValue('inp_fy3_label', '-');
+        document.getElementById('out_fy3_income').innerText = getValue('inp_fy3_income', '-');
+        document.getElementById('out_fy3_tax').innerText = getValue('inp_fy3_tax', '-');
+
+        // 4. Officer & Translator
+        document.getElementById('out_officer').innerText = getValue('inp_officer', '(税務官氏名)');
+        document.getElementById('out_trans_name_kana').innerText = getValue('inp_trans_name_kana', '(翻訳者氏名)');
+        document.getElementById('out_trans_name_en').innerText = getValue('inp_trans_name_en', '(Translator Name)');
+        document.getElementById('out_trans_date').innerText = getValue('inp_trans_date', '(翻訳日付)');
+    }
+
+    // Page စဖွင့်ချိန်မှာ Dynamic Fallback စာသားများ ချက်ချင်းပေါ်စေရန်
+    window.addEventListener('DOMContentLoaded', () => {
+        syncForm();
+    });
+</script>
+<script src="sync-student.js"></script>
+</body>
+</html>

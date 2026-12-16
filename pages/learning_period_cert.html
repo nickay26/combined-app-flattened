@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>学習期間証明書 (Learning Period Certificate)</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --bg-gray: #f8fafc;
+            --border-color: #e2e8f0;
+            --text-dark: #0f172a;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #cbd5e1;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+        }
+
+        .form-container {
+            width: 440px;
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            max-height: 92vh;
+            overflow-y: auto;
+            box-sizing: border-box;
+        }
+
+        .form-header {
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        .form-header h2 {
+            margin: 0;
+            font-size: 20px;
+            color: var(--text-dark);
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary-color);
+            margin: 20px 0 10px 0;
+            padding-bottom: 4px;
+            border-bottom: 1px solid #eff6ff;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: 600;
+            color: #475569;
+            font-size: 12px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 13px;
+            outline: none;
+            background-color: #f8fafc;
+            font-family: inherit;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: var(--primary-color);
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .action-buttons {
+            margin-top: 24px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-save { background: #10b981; }
+        .btn-save:hover { background: #059669; }
+        .btn-print { background: var(--primary-color); }
+        .btn-print:hover { background: #1d4ed8; }
+
+        .a4-container {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 20mm 20mm; /* padding ကို သင့်တော်သလို ချိန်သည် */
+            background: white;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            box-sizing: border-box;
+            position: relative;
+            font-family: "MS Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #000;
+            
+            /* Flexbox သုံး၍ အကြောင်းအရာများကို တစ်ရွက်စာအတွင်း အချိုးကျ ဖြန့်ခွဲရန် */
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between; 
+        }
+
+        .cert-content-area {
+            flex: 1;
+        }
+
+        .doc-title-box {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .doc-title-jp {
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .doc-title-en {
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .cert-row {
+            display: flex;
+            margin-bottom: 10px;
+            align-items: flex-start;
+        }
+
+        .cert-label {
+            width: 260px;
+            font-weight: 700 !important; /* Label များကို Bold ဖြစ်စေရန် */
+        }
+
+        .cert-value {
+            flex: 1;
+            font-weight: 700 !important; /* Nyan Thit Kyaw ကဲ့သို့သော တန်ဖိုးများကိုလည်း Bold အဖြစ်သို့ ပြောင်းလဲရန် */
+            white-space: pre-wrap;
+        }
+        /* လက်မှတ်နေရာကို A4 စာရွက်၏ အောက်ခြေနားတွင် လှပစွာ ပုံဖော်ရန် */
+        .signature-box {
+            margin-top: 20px;
+            text-align: right;
+            line-height: 1.5;
+            padding-bottom: 10mm;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                display: block;
+            }
+            .form-container {
+                display: none;
+            }
+            .a4-container {
+                box-shadow: none;
+                width: 100%;
+                height: 100%;
+                padding: 15mm 20mm;
+            }
+            @page {
+                size: A4;
+                margin: 0;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+
+<div class="form-container">
+    <div class="form-header">
+        <h2>Certificate Generator</h2>
+    </div>
+
+    <div class="form-group">
+        <label>Student Status (ကျောင်းသားအခြေအနေ)</label>
+        <select id="inp_status" onchange="syncForm()">
+            <option value="graduated">Graduated (ကျောင်းပြီးသူ)</option>
+            <option value="enrolled">Currently Enrolled (ကျောင်းတက်ဆဲ)</option>
+        </select>
+    </div>
+
+    <div class="section-title">1. Student Details</div>
+    <div class="form-group">
+        <label>Name (氏名)</label>
+        <input type="text" id="inp_name" value="" oninput="syncForm()">
+    </div>
+    <div class="form-group">
+        <label>Course Name (コース名)</label>
+        <input type="text" id="inp_course" value="" oninput="syncForm()">
+    </div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Student ID (学生ID番号)</label>
+            <input type="text" id="inp_student_id" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Date of Birth (生年月日)</label>
+            <input type="text" id="inp_dob" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="section-title">2. Study Period & Hours</div>
+    <div class="form-group">
+        <label>Period of Study (学習期間)</label>
+        <input type="text" id="inp_period" value="" oninput="syncForm()">
+    </div>
+    <div class="form-group">
+        <label>Class Hours (授業時間)</label>
+        <input type="text" id="inp_class_hours" value="" oninput="syncForm()">
+    </div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Total Hours (総学習時間)</label>
+            <input type="text" id="inp_total_hours" value="" oninput="syncForm()">
+        </div>
+        <!-- Estimated Hours Form Group (Graduated ဖြစ်လျှင် Hide မည်) -->
+        <div class="form-group" id="group_estimated">
+            <label>Estimated Hours (予定総時間)</label>
+            <input type="text" id="inp_estimated_hours" value="" oninput="syncForm()">
+        </div>
+    </div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Attendance Rate (出席率)</label>
+            <input type="text" id="inp_attendance" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Closed Days (休校日)</label>
+            <input type="text" id="inp_closed_days" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="section-title">3. Materials & Issuance</div>
+    <div class="form-group">
+        <label>Teaching Materials (使用教材)</label>
+        <textarea id="inp_materials" rows="4" oninput="syncForm()"></textarea>
+    </div>
+    <div class="form-group">
+        <label>Issued Date (発行日)</label>
+        <input type="text" id="inp_issued_date" value="" oninput="syncForm()">
+    </div>
+    <div class="grid-2">
+        <div class="form-group">
+            <label>Principal Name</label>
+            <input type="text" id="inp_principal" value="" oninput="syncForm()">
+        </div>
+        <div class="form-group">
+            <label>Center Name</label>
+            <input type="text" id="inp_center" value="" oninput="syncForm()">
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <button class="btn-action btn-save" onclick="saveToDatabase()">Save to DB</button>
+        <button class="btn-action btn-print" onclick="window.print()">Print / PDF</button>
+    </div>
+</div>
+
+<div class="a4-container">
+    <div class="doc-title-box">
+        <div class="doc-title-jp" id="out_title_jp">学習期間証明書</div>
+        <div class="doc-title-en" id="out_title_en">LEARNING PERIOD CERTIFICATE</div>
+    </div>
+
+    <div class="cert-row">
+        <div class="cert-label">NAME (氏名)</div>
+        <div class="cert-value">：<span id="out_name">Nyan Thit Kyaw</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">COURSE NAME (コース名)</div>
+        <div class="cert-value">：<span id="out_course">System Creator コース (日本語課程)</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">STUDENT ID NUMBER (学生ID番号)</div>
+        <div class="cert-value">：<span id="out_student_id">2421001</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">DATE OF BIRTH (生年月日)</div>
+        <div class="cert-value">：<span id="out_dob">2008年03月14日</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">PERIOD OF STUDY (学習期間)</div>
+        <div class="cert-value">：<span id="out_period">2024年07月23日～2026年06月30日</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">CLASS HOURS (授業時間)</div>
+        <div class="cert-value">：<span id="out_class_hours">週5日(月～金)、1日3時間</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">TOTAL HOURS (総学習時間)</div>
+        <div class="cert-value">：<span id="out_total_hours">931.5 時間 (Hours)</span></div>
+    </div>
+    
+    <!-- Total Estimated Hours Row (Graduated ဖြစ်လျှင် Hide မည်) -->
+    <div class="cert-row" id="row_estimated">
+        <div class="cert-label">TOTAL ESTIMATED HOURS (予定総時間)</div>
+        <div class="cert-value">：<span id="out_estimated_hours">988.5 時間 (Hours)</span></div>
+    </div>
+
+    <div class="cert-row">
+        <div class="cert-label">ATTENDANCE RATE (出席率)</div>
+        <div class="cert-value">：<span id="out_attendance">94.23%</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">CLOSED DAYS (休校日)</div>
+        <div class="cert-value">：<span id="out_closed_days">毎週土曜日、日曜日、祝日</span></div>
+    </div>
+    <div class="cert-row">
+        <div class="cert-label">TEACHING MATERIALS (使用教材)</div>
+        <div class="cert-value">：<span id="out_materials">みんなの日本語初級1...</span></div>
+    </div>
+
+    <div style="margin-top: 30px;">
+        ISSUED DATE (発行日)：<span id="out_issued_date">2026年10月23日</span>
+    </div>
+
+    <div class="signature-box">
+        (PRINCIPAL)<br>
+        <span id="out_principal">Daw Wer Wer Aung</span><br>
+        <span id="out_center">Metro IT & Japanese Language Centre</span><br>
+        by Knowledge Key Co., LTD
+    </div>
+</div>
+
+<script>
+    function getValue(id, defaultValue) {
+        const val = document.getElementById(id).value.trim();
+        return val !== '' ? val : defaultValue;
+    }
+
+    function syncForm() {
+        const status = document.getElementById('inp_status').value;
+        const groupEstimated = document.getElementById('group_estimated');
+        const rowEstimated = document.getElementById('row_estimated');
+        
+        // Status အရ Estimated Hours ကို ပြရန် သို့မဟုတ် ဖျောက်ရန်
+        if (status === 'graduated') {
+            document.getElementById('out_title_jp').innerText = '学習期間証明書';
+            document.getElementById('out_title_en').innerText = 'LEARNING PERIOD CERTIFICATE';
+            groupEstimated.style.display = 'none'; // Form ထဲတွင် ဖျောက်ရန်
+            rowEstimated.style.display = 'none';   // A4 Preview တွင် ဖျောက်ရန်
+        } else {
+            document.getElementById('out_title_jp').innerText = '在学期間・学習状況証明書';
+            document.getElementById('out_title_en').innerText = 'ENROLLMENT & LEARNING STATUS CERTIFICATE';
+            groupEstimated.style.display = 'block'; // Form ထဲတွင် ပြရန်
+            rowEstimated.style.display = 'flex';    // A4 Preview တွင် ပြရန်
+        }
+
+        document.getElementById('out_name').innerText = getValue('inp_name', '(Name)');
+        document.getElementById('out_course').innerText = getValue('inp_course', '(Course Name)');
+        document.getElementById('out_student_id').innerText = getValue('inp_student_id', '(Student ID)');
+        document.getElementById('out_dob').innerText = getValue('inp_dob', '(DOB)');
+        document.getElementById('out_period').innerText = getValue('inp_period', '(Period)');
+        document.getElementById('out_class_hours').innerText = getValue('inp_class_hours', '(Class Hours)');
+        document.getElementById('out_total_hours').innerText = getValue('inp_total_hours', '(Total Hours)');
+        document.getElementById('out_estimated_hours').innerText = getValue('inp_estimated_hours', '(Estimated Hours)');
+        document.getElementById('out_attendance').innerText = getValue('inp_attendance', '(Attendance)');
+        document.getElementById('out_closed_days').innerText = getValue('inp_closed_days', '(Closed Days)');
+        document.getElementById('out_materials').innerText = getValue('inp_materials', '(Materials)');
+        document.getElementById('out_issued_date').innerText = getValue('inp_issued_date', '(Issued Date)');
+        document.getElementById('out_principal').innerText = getValue('inp_principal', '(Principal)');
+        document.getElementById('out_center').innerText = getValue('inp_center', '(Center Name)');
+    }
+
+    async function saveToDatabase() {
+        const status = document.getElementById('inp_status').value;
+        const payload = {
+            student_status: status,
+            student_name: document.getElementById('inp_name').value,
+            course_name: document.getElementById('inp_course').value,
+            student_id: document.getElementById('inp_student_id').value,
+            dob: document.getElementById('inp_dob').value,
+            period_of_study: document.getElementById('inp_period').value,
+            class_hours: document.getElementById('inp_class_hours').value,
+            total_hours: document.getElementById('inp_total_hours').value,
+            // Graduated ဖြစ်လျှင် estimated hours ကို blank ပို့မည်
+            estimated_hours: status === 'graduated' ? '' : document.getElementById('inp_estimated_hours').value,
+            attendance_rate: document.getElementById('inp_attendance').value,
+            closed_days: document.getElementById('inp_closed_days').value,
+            teaching_materials: document.getElementById('inp_materials').value,
+            issued_date: document.getElementById('inp_issued_date').value,
+            principal_name: document.getElementById('inp_principal').value,
+            center_name: document.getElementById('inp_center').value
+        };
+
+        try {
+            const response = await fetch('/school/api/save-learning-cert', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (result.success) {
+                alert('Certificate saved successfully!');
+            } else {
+                alert('Error: ' + result.error);
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Server connection failed!');
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        syncForm();
+    });
+</script>
+
+<script src="sync-student.js"></script>
+</body>
+</html>

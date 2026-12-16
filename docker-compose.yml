@@ -1,0 +1,36 @@
+# The whole app (Metro System + School Forms) + MySQL together.
+# Change every "change-me" value first, and copy .env.example to .env for the
+# Gemini key. Start with:  docker compose up -d --build
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_DATABASE: kk_school_form
+      MYSQL_USER: metro
+      MYSQL_PASSWORD: change-me
+      MYSQL_ROOT_PASSWORD: change-me-too
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-pchange-me-too"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  app:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      MYSQL_URL: mysql://metro:change-me@db:3306/kk_school_form
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-4-hydrogen}
+      STAFF_PASSWORD: change-me
+      SESSION_SECRET: change-me-to-a-long-random-string
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  dbdata:

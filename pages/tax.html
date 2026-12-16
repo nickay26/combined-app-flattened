@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Receipt - Word Download</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .container { max-width: 650px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 12px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; font-size: 14px; }
+        input, textarea { width: 100%; padding: 8px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 4px; color: white; font-size: 16px; cursor: pointer; }
+        .btn-en { background: #007bff; }
+        .btn-ja { background: #28a745; }
+    </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>🏢 အခွန်ပြေစာ Word ဖိုင် ထုတ်ယူသည့်စနစ်</h2>
+    <div class="form-group">
+        <label>Book No (စာအုပ်နံပါတ်):</label>
+        <input type="text" id="book_no" value="MD-101675" placeholder="MD-101675">
+    </div>
+    
+    <div class="form-group">
+        <label>Tax Payer & Sponsor Name (လုပ်ငန်းရှင်/အမည်):</label>
+        <input type="text" id="sponsor_name" data-sync="guarantor_name" value="Daw Toe Kyi Nge" placeholder="ဥပမာ - Daw Toe Kyi Nge">
+    </div>
+
+    <div class="form-group">
+        <label>Business Name (လုပ်ငန်းနာမည်):</label>
+        <input type="text" id="biz_name" value="MOTHER'S HOME RICE TRADING" placeholder="MOTHER'S HOME RICE TRADING">
+    </div>
+
+    <div class="form-group">
+        <label>Business Type (လုပ်ငန်းအမျိုးအစား):</label>
+        <input type="text" id="biz_type" value="Rice Trading" placeholder="General Trading / Rice Trading">
+    </div>
+
+    <div class="form-group">
+        <label>Business Address (လုပ်ငန်းလိပ်စာ):</label>
+        <textarea id="biz_address">Myittar St 1, Ward-14, Pyin Oo Lwin Township, Mandalay Region.</textarea>
+    </div>
+
+    <div class="form-group">
+        <label>Serial No. of Registration / Taxpayer No (မှတ်ပုံတင်နံပါတ်):</label>
+        <input type="text" id="taxpayer_no" value="2392/WaNga(Sipwa)/2023-2024">
+    </div>
+
+    <div class="form-group">
+        <label>Tax Year / Assessment Year (အခွန်နှစ်):</label>
+        <input type="text" id="tax_year" value="2023-2024">
+    </div>
+
+    <div class="form-group">
+        <label>Tax Amount (အခွန်ငွေပမာဏ):</label>
+        <input type="text" id="tax_amount" value="4,017,000">
+    </div>
+
+    <div class="form-group">
+        <label>Bank Branch (ဘဏ်ခွဲအမည်):</label>
+        <input type="text" id="bank_branch" value="Pyin Oo Lwin Township">
+    </div>
+
+    <div class="form-group">
+        <label>Receipt Date (ပေးသွင်းသည့်ရက်စွဲ):</label>
+        <input type="text" id="receipt_date" value="5th Apr 2024">
+    </div>
+
+    <div class="btn-group">
+        <button class="btn-en" onclick="downloadWord('en')">Download English Tax Word</button>
+        <button class="btn-ja" onclick="downloadWord('ja')">Download Japanese Tax Word</button>
+    </div>
+</div>
+
+<!-- JavaScript ဖိုင်ချိတ်ဆက်ခြင်း -->
+<script src="js/tax-script.js"></script>
+<script src="sync-fields.js"></script>
+</body>
+</html>

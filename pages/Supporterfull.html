@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ကျောင်းစရိတ် ထောက်ပံ့ပေးခြင်းဆိုင်ရာ စာရွက်</title>
+
+    <style>
+        body {
+            font-family: "Pyidaungsu", "Myanmar Text", "Padauk", serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 25px;
+            margin: 0;
+        }
+
+        /* Clean Form Control Panel (ဘယ်ဘက် Form အကွက်) */
+        .form-panel {
+            width: 380px;
+            background: #ffffff;
+            color: #2d3748;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-sizing: border-box;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-panel h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: #2b6cb0;
+            font-weight: 600;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            outline: none;
+            font-family: inherit;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: #3182ce;
+            background: #ffffff;
+        }
+
+        .form-section-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #2c5282;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Control Panel Buttons */
+        .control-panel {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            background-color: #3182ce;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn:hover { background-color: #2b6cb0; }
+        
+        .btn-save {
+            background-color: #38a169;
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        .btn-save:hover { background-color: #2f855a; }
+
+        /* A4 Page Styling */
+        .page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+            line-height: 1.8;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 20px;
+            border: none;
+            padding-bottom: 0;
+        }
+
+        .content-box {
+            margin-bottom: 25px;
+        }
+
+        /* Clean Textarea without box or border for Main Content */
+        .main-textarea {
+            width: 100%;
+            height: 180px;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.8;
+            padding: 5px;
+            border: none;
+            outline: none;
+            resize: vertical;
+            box-sizing: border-box;
+            background-color: transparent;
+        }
+
+        /* Input styling without underline for Signature area */
+        .sig-input {
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            padding: 2px 0;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* Multiline Textarea for Address (No borders/boxes) */
+        .sig-address {
+            border: none;
+            font-family: inherit;
+            font-size: 14px;
+            line-height: 1.6;
+            padding: 0;
+            outline: none;
+            background: transparent;
+            width: 100%;
+            height: auto;
+            min-height: 45px;
+            resize: none;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        /* Supporter Sign Block */
+        .signature-block {
+            margin-top: 30px;
+            float: right;
+            width: 380px;
+        }
+
+        .sig-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .sig-table td {
+            padding: 4px 0;
+            font-size: 14px;
+            vertical-align: top;
+        }
+
+        .sig-table td.label {
+            width: 130px;
+            white-space: nowrap;
+        }
+
+        .sig-table td.colon {
+            width: 15px;
+            text-align: center;
+        }
+
+        /* Print Settings */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                display: block;
+            }
+            .form-panel, .control-panel {
+                display: none;
+            }
+            .page {
+                box-shadow: none;
+                border: none;
+                padding: 20mm;
+                margin: 0;
+                width: 210mm;
+                min-height: 297mm;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+
+    <!-- Clean Input Form Panel (ဘယ်ဘက် Form အကွက်) -->
+    <div class="form-panel">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h3 id="lbl_form_title">Data Input Form</h3>
+            <select id="langSelect" onchange="changeLanguage()" style="padding: 4px; font-size: 12px; border-radius: 4px; border: 1px solid #cbd5e1;">
+                <option value="my">မြန်မာ</option>
+                <option value="en">English</option>
+                <option value="ja">日本語</option>
+            </select>
+        </div>
+        
+        <div class="form-section-title" id="lbl_sec_main">အဓိက အကြောင်းအရာများ</div>
+        <div class="form-group">
+            <label id="lbl_reason_title">ကျောင်းစရိတ် ထောက်ပံ့ပေးရခြင်း၏ အကြောင်းရင်း</label>
+            <textarea id="inp_reason" rows="4" oninput="handleFormInput('inp_reason')"></textarea>
+        </div>
+        <div class="form-group">
+            <label id="lbl_method_title">ကျောင်းစရိတ် ထောက်ပံ့ပေးချေမည့် နည်းလမ်း</label>
+            <textarea id="inp_method" rows="4" oninput="handleFormInput('inp_method')"></textarea>
+        </div>
+
+        <div class="form-section-title" id="lbl_sec_supporter">ထောက်ပံ့သူ အချက်အလက်များ</div>
+        <div class="form-group">
+            <label id="lbl_sig_label">(လက်မှတ်)</label>
+            <input type="text" id="inp_signature" oninput="handleFormInput('inp_signature')">
+        </div>
+        <div class="form-group">
+            <label id="lbl_name_label">အမည်</label>
+            <input type="text" id="inp_name" oninput="handleFormInput('inp_name')">
+        </div>
+        <div class="form-group">
+            <label id="lbl_rel_label">တော်စပ်ပုံ</label>
+            <input type="text" id="inp_relationship" oninput="handleFormInput('inp_relationship')">
+        </div>
+        <div class="form-group">
+            <label id="lbl_addr_label">နေရပ်လိပ်စာ</label>
+            <textarea id="inp_address" rows="2" oninput="handleFormInput('inp_address')"></textarea>
+        </div>
+        <div class="form-group">
+            <label id="lbl_phone_label">ဆက်သွယ်ရန်ဖုန်း</label>
+            <input type="text" id="inp_phone" oninput="handleFormInput('inp_phone')">
+        </div>
+        <div class="form-group">
+            <label id="lbl_date_label">ရက်စွဲ</label>
+            <input type="text" id="inp_date" oninput="handleFormInput('inp_date')">
+        </div>
+
+        <button class="btn btn-save" id="btn_save_text" onclick="saveDataToStorage()">Save to LocalStorage & DB</button>
+    </div>
+
+    <div class="main-container">
+        <!-- Control Panel Buttons -->
+        <div class="control-panel">
+            <button class="btn" id="btn_print_text" onclick="window.print()">Print / Save PDF</button>
+        </div>
+
+        <!-- Document Content (A4) -->
+        <div class="page" id="document-content">
+            
+            <!-- Section 1 Header -->
+            <h2 id="doc_h2_1">ကျောင်းစရိတ် ထောက်ပံ့ပေးရခြင်း၏ အကြောင်းရင်း</h2>
+
+            <div class="content-box">
+                <textarea id="reason_for_support" class="main-textarea" placeholder="ဒီနေရာမှာ အကြောင်းရင်းကို စိတ်ကြိုက် စာရိုက်ထည့်ပါ..." oninput="handleDocumentInput('reason_for_support', 'inp_reason')"></textarea>
+            </div>
+
+            <!-- Section 2 Header -->
+            <h2 id="doc_h2_2">ကျောင်းစရိတ် ထောက်ပံ့ပေးချေမည့် နည်းလမ်း</h2>
+
+            <div class="content-box">
+                <textarea id="method_of_support" class="main-textarea" placeholder="ဒီနေရာမှာ ထောက်ပံ့ပေးချေမည့် နည်းလမ်းကို စိတ်ကြိုက် စာရိုက်ထည့်ပါ..." oninput="handleDocumentInput('method_of_support', 'inp_method')"></textarea>
+            </div>
+
+            <!-- Clean Signature Block Table -->
+            <div class="signature-block">
+                <table class="sig-table">
+                    <tr>
+                        <td class="label" id="doc_lbl_sig">(လက်မှတ်)</td>
+                        <td class="colon">-</td>
+                        <td><input type="text" id="sig_signature" class="sig-input" oninput="handleDocumentInput('sig_signature', 'inp_signature')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_name">အမည်</td>
+                        <td class="colon">-</td>
+                        <td><input type="text" id="sig_name" class="sig-input" oninput="handleDocumentInput('sig_name', 'inp_name')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_rel">တော်စပ်ပုံ</td>
+                        <td class="colon">-</td>
+                        <td><input type="text" id="sig_relationship" class="sig-input" oninput="handleDocumentInput('sig_relationship', 'inp_relationship')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_addr">နေရပ်လိပ်စာ</td>
+                        <td class="colon">-</td>
+                        <td>
+                            <textarea id="sig_address" class="sig-address" oninput="handleDocumentInput('sig_address', 'inp_address')"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_phone">ဆက်သွယ်ရန်ဖုန်း</td>
+                        <td class="colon">-</td>
+                        <td><input type="text" id="sig_phone" class="sig-input" oninput="handleDocumentInput('sig_phone', 'inp_phone')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_date">ရက်စွဲ</td>
+                        <td class="colon">-</td>
+                        <td><input type="text" id="sig_date" class="sig-input" oninput="handleDocumentInput('sig_date', 'inp_date')"></td>
+                    </tr>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Gemini translation + form synchronization + saving -->
+    <script>
+        const API_BASE_URL = '/school';
+
+        const uiTranslations = {
+            my: {
+                form_title: "Data Input Form",
+                sec_main: "အဓိက အကြောင်းအရာများ",
+                reason_title: "ကျောင်းစရိတ် ထောက်ပံ့ပေးရခြင်း၏ အကြောင်းရင်း",
+                method_title: "ကျောင်းစရိတ် ထောက်ပံ့ပေးချေမည့် နည်းလမ်း",
+                sec_supporter: "ထောက်ပံ့သူ အချက်အလက်များ",
+                sig_label: "(လက်မှတ်)",
+                name_label: "အမည်",
+                rel_label: "တော်စပ်ပုံ",
+                addr_label: "နေရပ်လိပ်စာ",
+                phone_label: "ဆက်သွယ်ရန်ဖုန်း",
+                date_label: "ရက်စွဲ",
+                save_text: "Save to LocalStorage & DB",
+                print_text: "Print / Save PDF",
+                h2_1: "ကျောင်းစရိတ် ထောက်ပံ့ပေးရခြင်း၏ အကြောင်းရင်း",
+                h2_2: "ကျောင်းစရိတ် ထောက်ပံ့ပေးချေမည့် နည်းလမ်း"
+            },
+            en: {
+                form_title: "Data Input Form",
+                sec_main: "Main Details",
+                reason_title: "Reason for Financial Support",
+                method_title: "Method of Support Payment",
+                sec_supporter: "Supporter Information",
+                sig_label: "(Signature)",
+                name_label: "Name",
+                rel_label: "Relationship",
+                addr_label: "Address",
+                phone_label: "Phone Number",
+                date_label: "Date",
+                save_text: "Save to LocalStorage & DB",
+                print_text: "Print / Save PDF",
+                h2_1: "Reason for Financial Support",
+                h2_2: "Method of Support Payment"
+            },
+            ja: {
+                form_title: "データ入力フォーム",
+                sec_main: "主な内容",
+                reason_title: "経費支弁の理由",
+                method_title: "経費の支弁方法",
+                sec_supporter: "支弁者情報",
+                sig_label: "（署名）",
+                name_label: "氏名",
+                rel_label: "申請者との関係",
+                addr_label: "住所",
+                phone_label: "電話番号",
+                date_label: "日付",
+                save_text: "ストレージ＆DBに保存",
+                print_text: "印刷 / PDF保存",
+                h2_1: "経費支弁の理由",
+                h2_2: "経費の支弁方法"
+            }
+        };
+
+        // The left form is the original/source data.
+        // The A4 document is the translated preview.
+        const fieldMapping = [
+            { form: 'inp_reason', doc: 'reason_for_support', key: 'reason' },
+            { form: 'inp_method', doc: 'method_of_support', key: 'method' },
+            { form: 'inp_signature', doc: 'sig_signature', key: 'signature' },
+            { form: 'inp_name', doc: 'sig_name', key: 'name' },
+            { form: 'inp_relationship', doc: 'sig_relationship', key: 'relationship' },
+            { form: 'inp_address', doc: 'sig_address', key: 'address' },
+            { form: 'inp_phone', doc: 'sig_phone', key: 'phone' },
+            { form: 'inp_date', doc: 'sig_date', key: 'date' }
+        ];
+
+        let translationTimer = null;
+        let latestTranslationRequest = 0;
+        let isApplyingTranslation = false;
+
+        function setText(id, value) {
+            const element = document.getElementById(id);
+            if (element) element.textContent = value;
+        }
+
+        function changeLanguage() {
+            const lang = document.getElementById('langSelect').value;
+            const t = uiTranslations[lang] || uiTranslations.my;
+
+            setText('lbl_form_title', t.form_title);
+            setText('lbl_sec_main', t.sec_main);
+            setText('lbl_reason_title', t.reason_title);
+            setText('lbl_method_title', t.method_title);
+            setText('lbl_sec_supporter', t.sec_supporter);
+            setText('lbl_sig_label', t.sig_label);
+            setText('lbl_name_label', t.name_label);
+            setText('lbl_rel_label', t.rel_label);
+            setText('lbl_addr_label', t.addr_label);
+            setText('lbl_phone_label', t.phone_label);
+            setText('lbl_date_label', t.date_label);
+            setText('btn_save_text', t.save_text);
+            setText('btn_print_text', t.print_text);
+            setText('doc_h2_1', t.h2_1);
+            setText('doc_h2_2', t.h2_2);
+            setText('doc_lbl_sig', t.sig_label);
+            setText('doc_lbl_name', t.name_label);
+            setText('doc_lbl_rel', t.rel_label);
+            setText('doc_lbl_addr', t.addr_label);
+            setText('doc_lbl_phone', t.phone_label);
+            setText('doc_lbl_date', t.date_label);
+
+            requestTranslation();
+        }
+
+        function handleFormInput(formId) {
+            if (isApplyingTranslation) return;
+            syncOneFormFieldToDocument(formId);
+            scheduleTranslation();
+        }
+
+        function handleDocumentInput(docId, formId) {
+            if (isApplyingTranslation) return;
+            const docElement = document.getElementById(docId);
+            const formElement = document.getElementById(formId);
+            if (docElement && formElement) {
+                formElement.value = docElement.value;
+            }
+            scheduleTranslation();
+        }
+
+        function syncOneFormFieldToDocument(formId) {
+            const item = fieldMapping.find(field => field.form === formId);
+            if (!item) return;
+            const source = document.getElementById(item.form);
+            const preview = document.getElementById(item.doc);
+            if (source && preview) preview.value = source.value;
+        }
+
+        function syncFormToDoc() {
+            fieldMapping.forEach(item => syncOneFormFieldToDocument(item.form));
+        }
+
+        function syncDocToForm(docId, formId) {
+            handleDocumentInput(docId, formId);
+        }
+
+        function scheduleTranslation() {
+            clearTimeout(translationTimer);
+            translationTimer = setTimeout(requestTranslation, 650);
+        }
+
+        async function requestTranslation() {
+            const targetLang = document.getElementById('langSelect').value;
+            const texts = {};
+
+            fieldMapping.forEach(item => {
+                const element = document.getElementById(item.form);
+                texts[item.key] = element ? element.value.trim() : '';
+            });
+
+            // Do not call Gemini when all fields are empty.
+            if (!Object.values(texts).some(value => value !== '')) {
+                syncFormToDoc();
+                return;
+            }
+
+            const requestId = ++latestTranslationRequest;
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/translate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        targetLang: targetLang,
+                        texts: texts
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || `Translation failed (${response.status})`);
+                }
+
+                // Ignore older responses if the user has typed again or changed language.
+                if (requestId !== latestTranslationRequest) return;
+
+                isApplyingTranslation = true;
+
+                fieldMapping.forEach(item => {
+                    const preview = document.getElementById(item.doc);
+                    if (preview) {
+                        const translatedValue = result.translated?.[item.key];
+                        preview.value = typeof translatedValue === 'string'
+                            ? translatedValue
+                            : texts[item.key];
+                    }
+                });
+
+                isApplyingTranslation = false;
+                console.log('Translation completed:', result.translated);
+
+            } catch (error) {
+                isApplyingTranslation = false;
+                console.error('Gemini translation error:', error);
+                // Keep the user's original text visible if translation fails.
+                syncFormToDoc();
+                alert('ဘာသာပြန်မရပါ။ Server, API Key နဲ့ Internet connection ကို စစ်ဆေးပါ။\n' + error.message);
+            }
+        }
+
+        function saveDataToStorage() {
+            const originalData = {};
+            fieldMapping.forEach(item => {
+                const element = document.getElementById(item.form);
+                originalData[item.form] = element ? element.value : '';
+            });
+
+            localStorage.setItem(
+                'myanmar_supporter_form_data',
+                JSON.stringify(originalData)
+            );
+
+            const payload = {
+                reason_for_support: originalData.inp_reason,
+                method_of_support: originalData.inp_method,
+                signature: originalData.inp_signature,
+                supporter_name: originalData.inp_name,
+                relationship: originalData.inp_relationship,
+                address: originalData.inp_address,
+                phone: originalData.inp_phone,
+                form_date: originalData.inp_date
+            };
+
+            fetch(`${API_BASE_URL}/api/save-myanmar-form`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(async response => {
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.error || 'Database save failed');
+                }
+                alert('အချက်အလက်များကို LocalStorage နှင့် MySQL ထဲသို့ သိမ်းဆည်းပြီးပါပြီ။');
+            })
+            .catch(error => {
+                console.error('Database Error:', error);
+                alert('Database သို့ သိမ်းဆည်းမရပါ။ Server နှင့် MySQL ကို စစ်ဆေးပါ။\n' + error.message);
+            });
+        }
+
+        function loadFromStorage() {
+            const saved = localStorage.getItem('myanmar_supporter_form_data');
+
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    fieldMapping.forEach(item => {
+                        const element = document.getElementById(item.form);
+                        if (element && typeof data[item.form] === 'string') {
+                            element.value = data[item.form];
+                        }
+                    });
+                } catch (error) {
+                    console.error('LocalStorage data could not be loaded:', error);
+                }
+            }
+
+            syncFormToDoc();
+            changeLanguage();
+        }
+
+        document.addEventListener('DOMContentLoaded', loadFromStorage);
+    </script>
+
+<script src="sync-student.js"></script>
+</body>
+</html>

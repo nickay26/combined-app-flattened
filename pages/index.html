@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Forms</title>
+<link rel="stylesheet" href="metro-theme.css">
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Inter', -apple-system, "Segoe UI", sans-serif; background: var(--paper, #F7F3EA); display: flex; flex-direction: column; min-height: 100vh; }
+  nav.topnav { display:flex; align-items:center; gap:4px; padding:10px 14px; background: var(--ink, #262220); position:sticky; top:0; z-index:10; font-size:13px; }
+  nav.topnav .spacer { flex: 1; }
+  nav.topnav .logout { color: #cbbfae; }
+  nav.topnav a { padding:7px 16px; border-radius:7px; color:#e8dfd3; text-decoration:none; font-weight:500; }
+  nav.topnav a.active { background: var(--accent, #C1502E); color:#fff; font-weight:700; }
+
+  .page-header { padding: 20px 32px 0 32px; }
+  .page-header h1 { margin: 0 0 16px 0; font-size: 20px; font-weight: 600; font-family: 'Shippori Mincho', serif; color: var(--accent-deep, #8C3A1F); }
+
+  .layout-grid { flex: 1; display: flex; align-items: flex-start; gap: 24px; padding: 0 32px 32px 32px; min-height: 0; }
+
+  /* Matches Metro System's own left rail exactly (public/index.html's #tabRail .tab-btn):
+     inactive items have no visible border or card — they're just text sitting on the page's
+     own background — and the active one is a solid dark (var(--ink)) bar, not the accent color. */
+  .tabbar { flex: 0 0 260px; max-width: 280px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 90px; }
+  .tabbar button { font-family: inherit; display: flex; align-items: center; gap: 8px; text-align: left; justify-content: flex-start; border: none; background: var(--line, #E4DCCF); color: var(--ink-soft, #5B544E); padding: 8px 16px; border-radius: 12px 4px 4px 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
+  .tabbar button .tab-num { opacity: .7; font-weight: 700; }
+  .tabbar button:hover { background: #D8CFBF; }
+  .tabbar button.active { background: var(--ink, #262220); color: #fff; font-weight: 700; }
+  .tabbar button.active:hover { background: var(--ink, #262220); }
+  .tabbar button.active .tab-num { opacity: .85; }
+
+  .content-pane { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; height: calc(100vh - 140px); }
+
+  .minitabs { display: none; gap: 4px; background: var(--accent-soft, #F3DCD2); padding: 4px; border-radius: 9px; margin: 0 0 12px 0; width: fit-content; flex-shrink: 0; }
+  .minitabs.visible { display: inline-flex; }
+  .minitabs button { font-family: inherit; padding: 7px 16px; border-radius: 6px; border: none; background: transparent; color: var(--accent-deep, #8C3A1F); font-size: 12px; font-weight: 600; opacity: .75; cursor: pointer; }
+  .minitabs button.active { background: var(--paper-2, #FFFDF9); font-weight: 700; opacity: 1; }
+
+  .frame-wrap { flex: 1; min-height: 0; }
+  iframe { width: 100%; height: 100%; border: 1px solid var(--line, #E4DCCF); border-radius: 12px; display: block; background: #fff; }
+</style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="/">Metro System</a>
+    <a href="/school/" class="active">School Forms</a>
+    <span class="spacer"></span>
+    <a href="/school/logout" class="logout">Log out</a>
+  </nav>
+
+  <div class="page-header"><h1>School Forms</h1></div>
+
+  <div class="layout-grid">
+    <nav class="tabbar" id="tabbar" aria-label="School Forms sections"></nav>
+    <div class="content-pane">
+      <div class="minitabs" id="minitabs"></div>
+      <div class="frame-wrap"><iframe id="frame" title="School Form"></iframe></div>
+    </div>
+  </div>
+
+<script>
+  // Items with a single `file` are plain tabs. Items with `group` are two
+  // related forms combined under one numbered tab, switched via the small
+  // mini-tab bar shown above the form (e.g. Supporter: Letter / Q&A).
+  const pages = [
+    { label: "経費支弁書 (Financial Support)",  file: "keihishibenshyou.html" },
+    { label: "Supporter", group: [
+        { label: "Letter", file: "Supporterfull.html" },
+        { label: "Q&A",    file: "Supporter.html" },
+      ] },
+    { label: "学習期間証明書 (Learning Period)", file: "learning_period_cert.html" },
+    { label: "Tax Certificate", group: [
+        { label: "English", file: "tax_certificate_en.html" },
+        { label: "日本語",   file: "tax_certificate_jp.html" },
+      ] },
+    { label: "NRC Translation",      file: "notary-nrc.html" },
+    { label: "Household Register",   file: "household.html" },
+    { label: "Business License",     file: "business-license.html" },
+    { label: "Tax Receipt",          file: "tax.html" },
+  ];
+
+  const bar = document.getElementById("tabbar");
+  const frame = document.getElementById("frame");
+  const minitabs = document.getElementById("minitabs");
+
+  function loadFile(file) {
+    frame.src = file;
+    history.replaceState(null, "", "#" + encodeURIComponent(file.replace(".html", "")));
+  }
+
+  function renderMinitabs(item, activeIdx) {
+    minitabs.innerHTML = "";
+    if (!item.group) { minitabs.classList.remove("visible"); return; }
+    minitabs.classList.add("visible");
+    item.group.forEach((g, gi) => {
+      const mb = document.createElement("button");
+      mb.type = "button";
+      mb.textContent = g.label;
+      mb.classList.toggle("active", gi === activeIdx);
+      mb.addEventListener("click", () => {
+        loadFile(g.file);
+        [...minitabs.children].forEach((c, ci) => c.classList.toggle("active", ci === gi));
+      });
+      minitabs.appendChild(mb);
+    });
+  }
+
+  function selectTab(i, groupIdx) {
+    [...bar.children].forEach((b, idx) => b.classList.toggle("active", idx === i));
+    const item = pages[i];
+    if (item.group) {
+      const gi = groupIdx ?? 0;
+      renderMinitabs(item, gi);
+      loadFile(item.group[gi].file);
+    } else {
+      renderMinitabs(item, 0);
+      loadFile(item.file);
+    }
+  }
+
+  pages.forEach((p, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.innerHTML = `<span class="tab-num">${i + 1}.</span> ${p.label}`;
+    b.addEventListener("click", () => selectTab(i));
+    bar.appendChild(b);
+  });
+
+  // Resolve the starting tab (and mini-tab, if any) from the URL hash.
+  let startIndex = 0, startGroupIdx = 0;
+  const wanted = decodeURIComponent((location.hash || "").slice(1));
+  if (wanted) {
+    outer:
+    for (let i = 0; i < pages.length; i++) {
+      const p = pages[i];
+      if (p.file && p.file.replace(".html", "") === wanted) { startIndex = i; break; }
+      if (p.group) {
+        for (let gi = 0; gi < p.group.length; gi++) {
+          if (p.group[gi].file.replace(".html", "") === wanted) { startIndex = i; startGroupIdx = gi; break outer; }
+        }
+      }
+    }
+  }
+  selectTab(startIndex, startGroupIdx);
+
+  // Which student these pages fill in for is chosen once, in Metro (sign in, then the student gate /
+  // "Switch student" there) - not picked again here. Metro writes it straight into localStorage
+  // (schoolForms_selectedStudentId/_Basic - see metro/public/app-ui.js, pushSharedStudent()); each
+  // page itself reads that and fills its own name field (see sync-student.js). Nothing for this
+  // tab bar to do with it - it just hosts those pages.
+</script>
+</body>
+</html>

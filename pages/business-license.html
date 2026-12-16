@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Business License Notary Live Preview</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Word Document Live Rendering Libraries -->
+ <!-- Word Document Live Rendering Libraries -->
+  <script src="https://unpkg.com/jszip/dist/jszip.min.js"></script>
+  <script src="https://unpkg.com/docx-preview/dist/docx-preview.min.js"></script>
+  <script src="https://unpkg.com/pizzip/dist/pizzip.min.js"></script>
+  <script src="https://unpkg.com/docxtemplater/build/docxtemplater.js"></script>
+<link rel="stylesheet" href="metro-theme.css">
+<style>
+  /* "PDF ထုတ်ယူမည်" uses the browser's own Print dialog (window.print()), but
+     nothing reset the on-screen layout for it: the page is a fixed-height
+     (100vh) flex layout with its own internal scrollbars, so without this
+     block, printing just rasterized whatever fit in one screen - header,
+     the Myanmar input form, dark preview background and all - and cut off
+     anything below the fold. This shows only the rendered Word preview,
+     reflowing normally so it can span as many pages as it needs. */
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    .app-header, .editor-panel, .export-floating-bar,
+    .template-panel .panel-header { display: none !important; }
+    .workspace-container { display: block !important; max-width: none !important; width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+    .template-panel { box-shadow: none !important; border: none !important; height: auto !important; overflow: visible !important; display: block !important; }
+    .template-panel .panel-body,
+    .template-panel .preview-scroll { background: #fff !important; padding: 0 !important; display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+    #docx-container { box-shadow: none !important; max-width: none !important; width: 100% !important; padding: 0 !important; }
+  }
+</style>
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <h1>Business License Management & Live Translation</h1>
+        <p>မြန်မာ ↔ English ↔ 日本語 (Notary Template 3 - Live Word Sync)</p>
+      </div>
+      <div class="role-selector">
+        <a href="notary-nrc.html" class="btn-toggle" style="text-decoration: none; padding: 8px 16px;">
+          ⬅️ NRC Translation သို့
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-container">
+    
+    <!-- LEFT PANEL: Myanmar Input Form & Manual Adjustments -->
+    <section class="panel editor-panel">
+      <div class="panel-header">
+        <h2>၁။ လုပ်ငန်းလိုင်စင် အချက်အလက် ထည့်သွင်းရန်</h2>
+        <span class="badge live-badge">● Live Synced</span>
+      </div>
+
+      <div class="panel-body">
+        <form id="bizLicenseForm">
+          <!-- Section 1: Business Details -->
+          <div class="form-section">
+            <h3 class="section-title">လိုင်စင် အချက်အလက်များ</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>လိုင်စင်အမှတ် (License No.) <span class="req">*</span></label>
+                <input type="text" id="lic_no_my" placeholder="မ/၂၀၂၄/၀၁၂၃" value="မ/၂၀၂၄/၀၁၂၃" required>
+              </div>
+              <div class="form-group">
+                <label>မှတ်ပုံတင်/စာတွဲအမှတ် (Reg No.)</label>
+                <input type="text" id="file_no_my" placeholder="၁၂-က/၄၅" value="၁၂-က/၄၅">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>လုပ်ငန်းအမည် (Business Name) <span class="req">*</span></label>
+              <input type="text" id="biz_name_my" placeholder="ဥပမာ - ရွှေရောင်လင်း" required>
+            </div>
+
+            <div class="form-group">
+              <label>လုပ်ငန်းအမျိုးအစား (Business Type) <span class="req">*</span></label>
+              <input type="text" id="biz_type_my" placeholder="ဥပမာ - ကုန်စုံဆိုင်" value="ကုန်စုံဆိုင်" required>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>လုပ်ငန်းရှင် အမည် (Owner Name) <span class="req">*</span></label>
+                <input type="text" id="owner_name_my" placeholder="ဥပမာ - ဦးအောင်အောင်" required>
+              </div>
+              <div class="form-group">
+                <label>မှတ်ပုံတင်အမှတ် (Owner NRC) <span class="req">*</span></label>
+                <input type="text" id="owner_nrc_my" placeholder="၉/အမရ(နိုင်)၁၂၃၄၅၆" value="၉/အမရ(နိုင်)၁၂၃၄၅၆" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>လုပ်ငန်းတည်နေရာ (Business Address) <span class="req">*</span></label>
+              <textarea id="biz_addr_my" rows="2" placeholder="အမှတ်(၁၂)၊ လမ်း ၃၀၊ မန္တလေးမြို့။" required></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>ထုတ်ပေးသည့်နေ့စွဲ (Date of Issue) <span class="req">*</span></label>
+                <input type="text" id="issue_date_my" placeholder="၁.၄.၂၀၂၃" value="၁.၄.၂၀၂၃" required>
+              </div>
+              <div class="form-group">
+                <label>သက်တမ်းကုန်ဆုံးရက် (Expiry Date) <span class="req">*</span></label>
+                <input type="text" id="expiry_date_my" placeholder="၃၁.၃.၂၀၂၄" value="၃၁.၃.၂၀၂၄" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>ထုတ်ပေးသည့်ဌာန (Issuing Office)</label>
+                <input type="text" id="issuing_dept_my" value="မြို့နယ်စည်ပင်သာယာရေးကော်မတီ">
+              </div>
+              <div class="form-group">
+                <label>အရာရှိရာထူး (Officer Rank)</label>
+                <input type="text" id="officer_rank_my" value="မြို့နယ်အုပ်ချုပ်ရေးမှူး">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Manual Adjustments -->
+          <div class="form-section">
+            <div class="section-header-flex">
+              <h3 class="section-title">ဘာသာပြန် တည်းဖြတ်ရန် (Manual Adjustments)</h3>
+              <div class="lang-pill-selector">
+                <button type="button" class="pill-btn active" id="btnEditEn" onclick="switchEditLang('en')">English</button>
+                <button type="button" class="pill-btn" id="btnEditJa" onclick="switchEditLang('ja')">日本語</button>
+              </div>
+            </div>
+
+            <!-- English Adjustments -->
+            <div id="editGroupEn" class="edit-group active">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>License No. (EN)</label>
+                  <input type="text" id="lic_no_en">
+                </div>
+                <div class="form-group">
+                  <label>Registered No. (EN)</label>
+                  <input type="text" id="file_no_en">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Business Name (EN)</label>
+                <input type="text" id="biz_name_en">
+              </div>
+              <div class="form-group">
+                <label>Business Type (EN)</label>
+                <input type="text" id="biz_type_en">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Owner Name (EN)</label>
+                  <input type="text" id="owner_name_en" data-sync="guarantor_name">
+                </div>
+                <div class="form-group">
+                  <label>Owner NRC (EN)</label>
+                  <input type="text" id="owner_nrc_en">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Address (EN)</label>
+                <textarea id="biz_addr_en" rows="2"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Date of Issue (EN)</label>
+                  <input type="text" id="issue_date_en">
+                </div>
+                <div class="form-group">
+                  <label>Expiry Date (EN)</label>
+                  <input type="text" id="expiry_date_en">
+                </div>
+              </div>
+            </div>
+
+            <!-- Japanese Adjustments -->
+            <div id="editGroupJa" class="edit-group">
+              <div class="form-row">
+                <div class="form-group">
+                  <label>営業許可番号 (JA)</label>
+                  <input type="text" id="lic_no_ja">
+                </div>
+                <div class="form-group">
+                  <label>登録番号 (JA)</label>
+                  <input type="text" id="file_no_ja">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>屋号・商号 (JA)</label>
+                <input type="text" id="biz_name_ja">
+              </div>
+              <div class="form-group">
+                <label>営業の種類 (JA)</label>
+                <input type="text" id="biz_type_ja">
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>営業主 氏名 (JA)</label>
+                  <input type="text" id="owner_name_ja">
+                </div>
+                <div class="form-group">
+                  <label>登録番号 (JA)</label>
+                  <input type="text" id="owner_nrc_ja">
+                </div>
+              </div>
+              <div class="form-group">
+                <label>営業所所在地 (JA)</label>
+                <textarea id="biz_addr_ja" rows="2"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>交付年月日 (JA)</label>
+                  <input type="text" id="issue_date_ja">
+                </div>
+                <div class="form-group">
+                  <label>有効期限 (JA)</label>
+                  <input type="text" id="expiry_date_ja">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-bottom-actions">
+            <button type="submit" class="btn btn-save">💾 ဒေတာသိမ်းဆည်းမည်</button>
+            <button type="button" class="btn btn-reset" onclick="resetBizForm()">အသစ်ပြန်စရန်</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: DOCX TEMPLATE PREVIEW -->
+    <section class="panel template-panel">
+      <div class="panel-header">
+        <h2>၂။ Notary Template 3 (Word Document Live Preview)</h2>
+        <div class="tab-pill-group">
+          <button type="button" class="tab-pill active" id="pillEn" onclick="switchTemplateTab('en')">English Template</button>
+          <button type="button" class="tab-pill" id="pillJa" onclick="switchTemplateTab('ja')">日本語 テンプレート</button>
+        </div>
+      </div>
+
+      <div class="export-floating-bar">
+        <button type="button" class="btn-exp docx" onclick="downloadFilledWordDocument()">📄 ဖြည့်သွင်းပြီး Word ဒေါင်းလုဒ်ယူမည်</button>
+        <button type="button" class="btn-exp pdf" onclick="window.print()">📕 PDF ထုတ်ယူမည်</button>
+      </div>
+
+      <div class="panel-body preview-scroll" style="background: #525659; padding: 20px; display: flex; justify-content: center;">
+        <!-- Container ကို မျဉ်းပြားမဖြစ်စေရန် width: 100% သတ်မှတ်ပေးထားပါသည် -->
+        <div id="docx-container" style="background: #ffffff; min-height: 850px; width: 100%; max-width: 820px; box-shadow: 0 4px 15px rgba(0,0,0,0.35); padding: 20px; box-sizing: border-box;"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/business-script.js"></script>
+  <script src="sync-fields.js"></script>
+</body>
+</html>

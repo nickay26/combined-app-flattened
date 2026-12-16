@@ -1,0 +1,21 @@
+{
+  "name": "combined-school-metro-app",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Unified server: Metro IT applicant system + School Forms (incl. Notary Translation System), one Node process, one port",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --no-warnings test/*.test.js",
+    "migrate": "node scripts/migrate.js"
+  },
+  "dependencies": {
+    "docxtemplater": "^3.70.1",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.3",
+    "mysql2": "^3.24.6",
+    "pizzip": "^3.2.0"
+  },
+  "engines": { "node": ">=22.13" }
+}

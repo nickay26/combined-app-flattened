@@ -1,0 +1,141 @@
+/* Shared visual theme for School Forms, matching the Metro System redesign.
+   Linked (not inlined) so every page can share one file. Loaded AFTER each
+   page's own <style> block, so these rules win on equal specificity without
+   needing to touch each page's internal structure.
+
+   Scope: only the on-screen "chrome" (backgrounds, buttons, headings, labels,
+   inputs) is restyled. Every page here already has an @media print block
+   that resets/hides this chrome for printing, so the certificate's actual
+   printed layout and ink color must never be touched by this file.
+
+   IMPORTANT: everything below (other than @import/:root) is wrapped in
+   @media screen. These rules use !important so they win the cascade against
+   each page's own <style> block on screen - but !important ignores source
+   order, so if this file were allowed to apply during print too, it would
+   override each page's own @media print reset (e.g. forcing the cream
+   background and brand-accent heading color onto the printed/PDF output
+   instead of a plain white page with black ink). Keep every visual rule
+   inside @media screen so print stays exactly what each page already
+   defines in its own @media print block. */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600&display=swap');
+
+:root {
+  --accent: #C1502E;
+  --accent-deep: #8C3A1F;
+  --accent-soft: #F3DCD2;
+  --paper: #F7F3EA;
+  --paper-2: #FFFDF9;
+  --ink: #262220;
+  --ink-soft: #5B544E;
+  --line: #E4DCCF;
+
+  /* Re-point the pages that already use their own theme variables
+     (learning_period_cert.html, tax_certificate_en.html, tax_certificate_jp.html)
+     at the Metro palette instead of their original blue. */
+  --primary-color: var(--accent);
+  --bg-gray: var(--paper);
+  --border-color: var(--line);
+  --text-dark: var(--ink);
+}
+
+@media screen {
+
+body {
+  font-family: 'Inter', -apple-system, "Segoe UI", Roboto, sans-serif !important;
+  background-color: var(--paper) !important;
+}
+
+/* Headings / section & document titles across all six pages. Some of these
+   (h2 in Supporter.html, .form-section-title) already have a border to
+   recolor; others (doc-title-*, header-title, item-title) have none, so we
+   add one rather than just recoloring nothing. */
+h1, h2, h3,
+.section-title,
+.form-section-title,
+.form-header h2,
+.doc-title-jp, .doc-title-en,
+.header-title,
+.item-title {
+  font-family: 'Shippori Mincho', serif !important;
+  color: var(--accent-deep) !important;
+  border-color: var(--line) !important;
+}
+h2, .form-section-title, .header-title, .dept-header {
+  border-bottom: 2px solid var(--line) !important;
+  padding-bottom: 6px !important;
+}
+
+/* The "note"/callout boxes each page uses for instructions */
+.note-box {
+  background-color: var(--accent-soft) !important;
+  border-left-color: var(--accent) !important;
+  color: var(--accent-deep) !important;
+}
+
+/* Field labels */
+label,
+.label,
+.question-label,
+.applicant-label,
+.lbl_name_label {
+  color: var(--ink-soft) !important;
+}
+
+/* Editable inputs/textarea/selects (the certificate's own printed text
+   stays whatever color it was - this only touches the live edit fields) */
+input[type="text"],
+input[type="number"],
+input[type="date"],
+textarea,
+select {
+  font-family: 'Inter', sans-serif !important;
+  border-color: var(--line) !important;
+  border-radius: 6px !important;
+}
+input[type="text"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px var(--accent-soft) !important;
+}
+
+/* Buttons (save / print / add-row, however each page names its classes).
+   "Save" stays its own green on purpose - it's a meaningful, worth-keeping
+   distinction from "Print"/other actions, so we leave .btn-save (and the two
+   tax-certificate pages' inline-styled Save button) alone by not using
+   !important here: an explicit inline background, or a later .btn-save rule
+   in the page's own <style>, still wins over this. */
+button:not(.btn-save),
+.btn-print:not(.btn-save),
+input[type="submit"]:not(.btn-save) {
+  font-family: 'Inter', sans-serif !important;
+  background: var(--accent);
+  border-color: var(--accent-deep) !important;
+  color: #120202 !important;
+  border-radius: 7px !important;
+  transition: background .15s !important;
+}
+button:not(.btn-save):hover,
+.btn-print:not(.btn-save):hover,
+input[type="submit"]:not(.btn-save):hover {
+  background: var(--accent-deep);
+}
+
+/* Cards / panels used as the editable-form container or applicant info box
+   on each page, whatever each one calls it. */
+.form-container,
+.content-box,
+.form-panel,
+.applicant-box,
+.doc-title-box,
+.dept-header,
+.page {
+  background: var(--paper-2) !important;
+  border-color: var(--line) !important;
+}
+
+} /* @media screen */

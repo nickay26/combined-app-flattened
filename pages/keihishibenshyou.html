@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>経費支弁書 (Letter of Financial Support)</title>
+
+    <style>
+        body {
+            font-family: "MS Mincho", "Hiragino Mincho ProN", "Times New Roman", serif;
+            background-color: #f8f9fa;
+            padding: 20px;
+            display: flex;
+            flex-direction: row;
+            justify-content: center;
+            gap: 25px;
+            margin: 0;
+        }
+
+        /* Clean Form Control Panel (ဘယ်ဘက် Form အကွက်) */
+        .form-panel {
+            width: 360px;
+            background: #ffffff;
+            color: #2d3748;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            height: fit-content;
+            position: sticky;
+            top: 20px;
+            box-sizing: border-box;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .form-panel h3 {
+            margin: 0 0 5px 0;
+            font-size: 16px;
+            color: #2b6cb0;
+            font-weight: 600;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #4a5568;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px 10px;
+            font-size: 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+            outline: none;
+            font-family: inherit;
+            background: #f8fafc;
+        }
+
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+            border-color: #3182ce;
+            background: #ffffff;
+        }
+
+        .form-section-title {
+            font-size: 13px;
+            font-weight: bold;
+            color: #2c5282;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            margin-top: 5px;
+        }
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Control Panel Buttons */
+        .control-panel {
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            color: white;
+            background-color: #3182ce;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .btn:hover { background-color: #2b6cb0; }
+        
+        .btn-save {
+            background-color: #38a169;
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+        }
+        .btn-save:hover { background-color: #2f855a; }
+
+        /* A4 Page Styling (Strictly Single Page) */
+        .page {
+            width: 210mm;
+            height: 297mm;
+            padding: 15mm 20mm;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 22px;
+            letter-spacing: 5px;
+            margin-bottom: 15px;
+            margin-top: 5px;
+        }
+
+        .top-authority {
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        /* Form Inputs Line Styling */
+        input[type="text"] {
+            border: none;
+            border-bottom: 1px solid #000;
+            font-family: inherit;
+            font-size: 13px;
+            padding: 2px 5px;
+            outline: none;
+            background: transparent;
+        }
+
+        /* Textarea with Line background */
+        textarea.doc-textarea {
+            width: 100%;
+            border: none;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 24px;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 23px,
+                #000 23px,
+                #000 24px
+            );
+            padding: 0 5px;
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
+            margin-top: 2px;
+        }
+
+        /* (3) 支弁方法 အတွက် ဘယ်ဘက် ရွှေ့ထားသော Textarea (Error Fixed) */
+        textarea.indented-textarea {
+            width: calc(100% - 130px);
+            margin-left: 130px;
+            border: none;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 24px;
+            background: repeating-linear-gradient(
+                transparent,
+                transparent 23px,
+                #000 23px,
+                #000 24px
+            );
+            padding: 0 5px;
+            outline: none;
+            resize: none;
+            box-sizing: border-box;
+            margin-top: 2px;
+        }
+
+        /* Multiline Textarea for Address in Supporter Table */
+        .sig-address {
+            border: none;
+            border-bottom: 1px solid #000;
+            font-family: inherit;
+            font-size: 13px;
+            line-height: 1.5;
+            padding: 2px 5px;
+            outline: none;
+            background: transparent;
+            width: 80%;
+            height: auto;
+            min-height: 38px;
+            resize: none;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        /* Applicant Section */
+        .applicant-box {
+            margin-left: auto;
+            width: 65%;
+            margin-bottom: 15px;
+        }
+
+        .applicant-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+
+        .applicant-header {
+            width: 90px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .applicant-label {
+            width: 70px;
+            text-align: justify;
+        }
+
+        .applicant-colon {
+            margin: 0 5px;
+        }
+
+        .applicant-input {
+            flex: 1;
+        }
+
+        .declaration-text {
+            font-size: 12.5px;
+            line-height: 1.6;
+            margin-bottom: 8px;
+            text-align: justify;
+        }
+
+        .section-title {
+            text-align: center;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 8px 0;
+        }
+
+        .item-title {
+            font-weight: bold;
+            margin-top: 8px;
+            margin-bottom: 2px;
+            font-size: 13.5px;
+        }
+
+        .item-subtext {
+            font-size: 11.5px;
+            color: #444;
+            margin-bottom: 4px;
+        }
+
+        .amount-inputs {
+            margin-left: 20px;
+            font-size: 13.5px;
+            line-height: 1.7;
+            margin-bottom: 4px;
+        }
+
+        .amount-row {
+            display: inline-flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #000;
+            width: 260px;
+            padding-bottom: 1px;
+        }
+
+        .amount-row input {
+            border: none;
+            text-align: right;
+            width: 140px;
+            font-family: inherit;
+            font-size: 13.5px;
+            outline: none;
+            background: transparent;
+        }
+
+        /* Supporter Sign Block */
+        .supporter-block {
+            margin-top: 15px;
+        }
+
+        .date-line {
+            text-align: right;
+            margin-bottom: 10px;
+        }
+
+        .supporter-table {
+            width: 100%;
+        }
+
+        .supporter-table td {
+            padding: 3px 0;
+            font-size: 13.5px;
+            vertical-align: top;
+        }
+
+        .supporter-table td.label {
+            width: 130px;
+        }
+
+        .supporter-table input[type="text"] {
+            width: 80%;
+        }
+
+        /* Print Settings */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: none;
+                padding: 0;
+                display: block;
+            }
+            .form-panel, .control-panel {
+                display: none;
+            }
+            .page {
+                box-shadow: none;
+                border: none;
+                padding: 15mm 20mm;
+                margin: 0;
+                width: 210mm;
+                height: 297mm;
+                page-break-after: avoid;
+            }
+        }
+    </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+
+    <!-- Clean Input Form Panel (ဘယ်ဘက် Form အကွက်) -->
+    <div class="form-panel">
+        <h3>Data Input Form</h3>
+        
+        <!-- Language Selector -->
+        <div class="form-group">
+            <label>Language (ဘာသာစကား)</label>
+            <select id="languageSelect" onchange="changeLanguage()">
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="en">English</option>
+                <option value="my">မြန်မာ (Myanmar)</option>
+            </select>
+        </div>
+
+        <div class="form-section-title" id="lbl_applicant_section">【申請者】 (Applicant)</div>
+        <div class="form-group">
+            <label id="lbl_nationality">国籍 (Nationality)</label>
+            <input type="text" id="inp_nationality" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_name">氏名 (Name)</label>
+            <input type="text" id="inp_name" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_dob">生年月日 (DOB)</label>
+            <input type="text" id="inp_dob" value="" oninput="syncFormToDoc()">
+        </div>
+
+        <div class="form-section-title" id="lbl_support_details">経費支弁内容 (Support Details)</div>
+        <div class="form-group">
+            <label id="lbl_reason">1. 経費支弁を引き受けた経緯 (Reason)</label>
+            <textarea id="inp_reason" rows="2" oninput="syncFormToDoc()"></textarea>
+        </div>
+        <div class="form-group">
+            <label id="lbl_supporter_name_inline">支弁者 氏名 (Inline Name)</label>
+            <input type="text" id="inp_supporter_name_inline" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_tuition">(1) 学費 (Tuition)</label>
+            <input type="text" id="inp_tuition" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_living">(2) 生活費 (Living Cost)</label>
+            <input type="text" id="inp_living" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_method">3. 支弁方法 (Method)</label>
+            <textarea id="inp_method" rows="2" oninput="syncFormToDoc()"></textarea>
+        </div>
+
+        <div class="form-section-title" id="lbl_supporter_info">【経費支弁者】 (Supporter Info)</div>
+        <div class="form-group">
+            <label id="lbl_date">Date (Year / Month / Day)</label>
+            <div style="display: flex; gap: 5px;">
+                <input type="text" id="inp_year" value="" style="width: 50px;" oninput="syncFormToDoc()">年
+                <input type="text" id="inp_month" value="" style="width: 40px;" oninput="syncFormToDoc()">月
+                <input type="text" id="inp_day" value="" style="width: 40px;" oninput="syncFormToDoc()">日
+            </div>
+        </div>
+        <div class="form-group">
+            <label id="lbl_address">住所 (Address)</label>
+            <textarea id="inp_address" rows="2" oninput="syncFormToDoc()"></textarea>
+        </div>
+        <div class="form-group">
+            <label id="lbl_phone">電話番号 (Phone)</label>
+            <input type="text" id="inp_phone" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_name_sig">氏名 (Name)</label>
+            <input type="text" id="inp_name_sig" value="" oninput="syncFormToDoc()">
+        </div>
+        <div class="form-group">
+            <label id="lbl_relation">申請者との関係 (Relationship)</label>
+            <input type="text" id="inp_relation" value="" oninput="syncFormToDoc()">
+        </div>
+
+        <button class="btn btn-save" onclick="saveDataToStorage()">Save to LocalStorage & DB</button>
+    </div>
+
+    <div class="main-container">
+        <!-- Control Panel Buttons -->
+        <div class="control-panel">
+            <button class="btn" onclick="window.print()">Print / Save PDF</button>
+        </div>
+
+        <!-- Document Content (A4) -->
+        <div class="page" id="document-content">
+            
+            <div class="top-authority" id="doc_top_authority">法務大臣殿</div>
+
+            <h1 id="doc_main_title">経 費 支 弁 書</h1>
+
+            <!-- Applicant Info Table -->
+            <div class="applicant-box">
+                <div class="applicant-row">
+                    <div class="applicant-header" id="doc_applicant_header">【申請者】</div>
+                    <div class="applicant-label" id="doc_label_nationality">国籍</div>
+                    <span class="applicant-colon">：</span>
+                    <input type="text" id="app_nationality" class="applicant-input" oninput="syncDocToForm('app_nationality', 'inp_nationality')">
+                </div>
+                <div class="applicant-row">
+                    <div class="applicant-header"></div>
+                    <div class="applicant-label" id="doc_label_name">氏名</div>
+                    <span class="applicant-colon">：</span>
+                    <input type="text" id="app_name" class="applicant-input" oninput="syncDocToForm('app_name', 'inp_name')">
+                </div>
+                <div class="applicant-row">
+                    <div class="applicant-header"></div>
+                    <div class="applicant-label" id="doc_label_dob">生年月日</div>
+                    <span class="applicant-colon">：</span>
+                    <input type="text" id="app_dob" class="applicant-input" oninput="syncDocToForm('app_dob', 'inp_dob')">
+                </div>
+            </div>
+
+            <div class="declaration-text" id="doc_declaration_1">
+                私は、このたび上記の者が本邦に入国した際の経費支弁者になりましたので、下記のとおり経費支弁を引き受けた経緯を説明するとともに、経費支弁について証明します。
+            </div>
+
+            <div class="section-title" id="doc_section_ki">記</div>
+
+            <!-- Section 1 -->
+            <div class="item-title" id="doc_item_reason_title">１．経費支弁を引き受けた経緯</div>
+            <div class="item-subtext" id="doc_item_reason_sub">（申請者の経費支弁を引き受けた経緯及び申請者との関係について具体的に記載してください。）</div>
+            <textarea id="sup_reason" class="doc-textarea" rows="3" oninput="syncDocToForm('sup_reason', 'inp_reason')"></textarea>
+
+            <!-- Section 2 -->
+            <div class="item-title" id="doc_item_content_title">２．経費支弁内容</div>
+            <div class="declaration-text" style="margin-bottom: 2px;" id="doc_declaration_2">
+                私 <input type="text" id="sup_name_inline" style="width: 140px; text-align: center;" oninput="syncDocToForm('sup_name_inline', 'inp_supporter_name_inline')"> は、申請者の日本国滞在について、以下のとおり経費を支弁することを証明します。また、申請者が在留期間更新許可申請を行った際には、送金証明書又は本人名義の預金通帳の写し等、生活費等の支弁事実を明らかにする書類を提出します。
+            </div>
+
+           <div class="amount-inputs">
+            <span id="doc_tuition_label">(1) 学費</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+            <div class="amount-row">
+                <span id="doc_tuition_unit_pre">年間</span>
+                <input type="text" id="sup_tuition" value="">
+                <span id="doc_tuition_unit_post">円</span>
+            </div>
+            <br>
+            <span id="doc_living_label">(2) 生活費</span> &nbsp;&nbsp;&nbsp;&nbsp;
+            <div class="amount-row">
+                <span id="doc_living_unit_pre">月額</span>
+                <input type="text" id="sup_living" value="">
+                <span id="doc_living_unit_post">円</span>
+            </div>
+            <br>
+            <span id="doc_method_label">(3) 支弁方法</span> &nbsp;&nbsp;<span id="doc_method_sub">（送金・振込み等支弁方法を具体的に書いてください。）</span>
+        </div>
+            
+            <!-- Indented Line Textarea -->
+            <textarea id="sup_method" class="indented-textarea" rows="3" oninput="syncDocToForm('sup_method', 'inp_method')"></textarea>
+
+            <!-- Signature Area -->
+            <div class="supporter-block">
+                <div class="date-line">
+                    <input type="text" id="date_year" style="width: 55px; text-align: center;" oninput="syncDocToForm('date_year', 'inp_year')"> <span id="doc_txt_year">年</span> 
+                    <input type="text" id="date_month" style="width: 35px; text-align: center;" oninput="syncDocToForm('date_month', 'inp_month')"> <span id="doc_txt_month">月</span> 
+                    <input type="text" id="date_day" style="width: 35px; text-align: center;" oninput="syncDocToForm('date_day', 'inp_day')"> <span id="doc_txt_day">日</span>
+                </div>
+
+                <table class="supporter-table">
+                    <tr>
+                        <td class="label" id="doc_supporter_header">【経費支弁者】</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_address">住所</td>
+                        <td>：<textarea id="sup_address" class="sig-address" oninput="syncDocToForm('sup_address', 'inp_address')"></textarea></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_phone">電話番号</td>
+                        <td>：<input type="text" id="sup_phone" oninput="syncDocToForm('sup_phone', 'inp_phone')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_name">氏名</td>
+                        <td>：<input type="text" id="sup_name" oninput="syncDocToForm('sup_name', 'inp_name_sig')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_relation">申請者との関係</td>
+                        <td>：<input type="text" id="sup_relation" oninput="syncDocToForm('sup_relation', 'inp_relation')"></td>
+                    </tr>
+                    <tr>
+                        <td class="label" id="doc_lbl_sig">署名</td>
+                        <td>：<input type="text" id="sup_sig"></td>
+                    </tr>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Live Form Sync Script -->
+    <script>
+        const fieldMapping = [
+            { form: 'inp_nationality', doc: 'app_nationality' },
+            { form: 'inp_name', doc: 'app_name' },
+            { form: 'inp_dob', doc: 'app_dob' },
+            { form: 'inp_reason', doc: 'sup_reason' },
+            { form: 'inp_supporter_name_inline', doc: 'sup_name_inline' },
+            { form: 'inp_tuition', doc: 'sup_tuition' },
+            { form: 'inp_living', doc: 'sup_living' },
+            { form: 'inp_method', doc: 'sup_method' },
+            { form: 'inp_year', doc: 'date_year' },
+            { form: 'inp_month', doc: 'date_month' },
+            { form: 'inp_day', doc: 'date_day' },
+            { form: 'inp_address', doc: 'sup_address' },
+            { form: 'inp_phone', doc: 'sup_phone' },
+            { form: 'inp_name_sig', doc: 'sup_name' },
+            { form: 'inp_relation', doc: 'sup_relation' }
+        ];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDataToStorage();
+        });
+
+        function syncFormToDoc() {
+            fieldMapping.forEach(item => {
+                const formEl = document.getElementById(item.form);
+                const docEl = document.getElementById(item.doc);
+                if (formEl && docEl && docEl.value !== formEl.value) {
+                    docEl.value = formEl.value;
+                }
+            });
+        }
+
+        function syncDocToForm(docId, formId) {
+            const docEl = document.getElementById(docId);
+            const formEl = document.getElementById(formId);
+            if (docEl && formEl && formEl.value !== docEl.value) {
+                formEl.value = docEl.value;
+            }
+        }
+
+        // Language Translation Handler
+        async function changeLanguage() {
+            const targetLang = document.getElementById('languageSelect').value;
+            
+            // Gather texts to translate
+            const textsToTranslate = {
+                reason: document.getElementById('inp_reason').value,
+                method: document.getElementById('inp_method').value
+            };
+
+            try {
+                const response = await fetch('/school/api/translate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ targetLang, texts: textsToTranslate })
+                });
+                
+                const result = await response.json();
+                if (result.success && result.translated) {
+                    if (result.translated.reason) {
+                        document.getElementById('inp_reason').value = result.translated.reason;
+                    }
+                    if (result.translated.method) {
+                        document.getElementById('inp_method').value = result.translated.method;
+                    }
+                    syncFormToDoc();
+                }
+            } catch (error) {
+                console.error('Translation connection error:', error);
+            }
+        }
+
+        function saveDataToStorage() {
+            const data = {};
+            fieldMapping.forEach(item => {
+                const el = document.getElementById(item.form);
+                if (el) data[item.form] = el.value;
+            });
+
+            localStorage.setItem('supporter_form_data', JSON.stringify(data));
+
+            // Server ဘက်က Endpoint အမှန် (/api/save-myanmar-form) သို့ ပို့ခြင်း
+            fetch('/school/api/save-supporter-doc', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                     nationality:
+        document.getElementById('inp_nationality').value,
+
+    applicant_name:
+        document.getElementById('inp_name').value,
+
+    dob:
+        document.getElementById('inp_dob').value,
+
+    reason_for_support:
+        document.getElementById('inp_reason').value,
+
+    supporter_name_inline:
+        document.getElementById('inp_supporter_name_inline').value,
+
+    tuition:
+        document.getElementById('inp_tuition').value,
+
+    living:
+        document.getElementById('inp_living').value,
+
+    method_of_support:
+        document.getElementById('inp_method').value,
+
+    date_year:
+        document.getElementById('inp_year').value,
+
+    date_month:
+        document.getElementById('inp_month').value,
+
+    date_day:
+        document.getElementById('inp_day').value,
+
+    address:
+        document.getElementById('inp_address').value,
+
+    phone:
+        document.getElementById('inp_phone').value,
+
+    supporter_name:
+        document.getElementById('inp_name_sig').value,
+
+    relationship:
+        document.getElementById('inp_relation').value
+
+})
+            })
+            .then(response => response.json())
+            .then(result => {
+                console.log('Database Success:', result);
+                alert('အချက်အလက်များကို Database နှင့် LocalStorage သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ!');
+            })
+            .catch((error) => {
+                console.error('Database Error:', error);
+                alert('LocalStorage သို့ သိမ်းပြီးသော်လည်း Database သို့ ချိတ်ဆက်၍မရပါ (Server ဖွင့်ထားရဲ့လား စစ်ပါ)');
+            });
+        }
+
+        function loadDataToStorage() {
+            const saved = localStorage.getItem('supporter_form_data');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    fieldMapping.forEach(item => {
+                        if (data[item.form] !== undefined) {
+                            document.getElementById(item.form).value = data[item.form];
+                        }
+                    });
+                    syncFormToDoc();
+                } catch (e) {}
+            } else {
+                syncFormToDoc();
+            }
+        }
+    </script>
+
+<script src="sync-student.js"></script>
+</body>
+</html>

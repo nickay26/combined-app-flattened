@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notary NRC Live Translation System</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="metro-theme.css">
+<style>
+  /* Print the live-rendered notary document (whichever of #templateViewEn /
+     #templateViewJa is .active) full-page, reflowing normally instead of
+     being clipped by the page's fixed-height (100vh) scrolling layout. */
+  @media print {
+    @page { size: A4; margin: 12mm; }
+    html, body { height: auto !important; overflow: visible !important; background: #fff !important; }
+    .app-header, .editor-panel, .export-floating-bar,
+    .template-panel .panel-header { display: none !important; }
+    .workspace-container { display: block !important; max-width: none !important; width: auto !important; height: auto !important; padding: 0 !important; margin: 0 !important; overflow: visible !important; }
+    .template-panel { box-shadow: none !important; border: none !important; height: auto !important; overflow: visible !important; display: block !important; }
+    .template-panel .panel-body,
+    .template-panel .preview-scroll { background: #fff !important; padding: 0 !important; display: block !important; height: auto !important; min-height: 0 !important; overflow: visible !important; justify-content: flex-start !important; }
+    .notary-doc-paper { box-shadow: none !important; max-width: none !important; width: 100% !important; min-height: 0 !important; }
+  }
+</style>
+</head>
+<body>
+  <!-- Header Bar -->
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <h1>Notary NRC Management & Live Translation</h1>
+        <p>မြန်မာ ↔ English ↔ 日本語 (1:1 Exact Matching Translation)</p>
+      </div>
+      <div class="role-selector">
+        <label>စာရွက်စာတမ်း အမျိုးအစား:</label>
+        <div class="btn-group-toggle">
+          <button type="button" class="btn-toggle active" id="btnStudentRole" onclick="switchRole('student')">
+            👨‍🎓 ကျောင်းသား NRC
+          </button>
+          <button type="button" class="btn-toggle" id="btnSponsorRole" onclick="switchRole('sponsor')">
+            🤝 ထောက်ပံ့သူ/မိဘ NRC
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Workspace Container: Left Input Form / Right Exact Template -->
+  <div class="workspace-container">
+    
+    <!-- LEFT PANEL: Myanmar Input & Editable Translation Form -->
+    <section class="panel editor-panel">
+      <div class="panel-header">
+        <h2 id="formTitle">၁။ မြန်မာအချက်အလက် ထည့်သွင်းရန်</h2>
+        <span class="badge live-badge">● Live Synced</span>
+      </div>
+
+      <div class="panel-body">
+        <form id="nrcLiveForm">
+          <input type="hidden" id="recordId" value="">
+
+          <!-- Section 1: Front Side Data (မြန်မာ) -->
+          <div class="form-section">
+            <h3 class="section-title">မျက်နှာစာဘက် အချက်အလက်များ (Front Side Data)</h3>
+            
+            <!-- NRC Smart Dropdown Selection -->
+            <div class="form-group">
+              <label>မှတ်ပုံတင်အမှတ် (CSC No. / 整理番号) <span class="req">*</span></label>
+              <div class="nrc-select-grid">
+                <select id="nrc_region" onchange="handleRegionChange()">
+                  <option value="၁/">၁/</option>
+                  <option value="၂/">၂/</option>
+                  <option value="၃/">၃/</option>
+                  <option value="၄/">၄/</option>
+                  <option value="၅/">၅/</option>
+                  <option value="၆/">၆/</option>
+                  <option value="၇/">၇/</option>
+                  <option value="၈/">၈/</option>
+                  <option value="၉/" selected>၉/</option>
+                  <option value="၁၀/">၁၀/</option>
+                  <option value="၁၁/">၁၁/</option>
+                  <option value="၁၂/">၁၂/</option>
+                  <option value="၁၃/">၁၃/</option>
+                  <option value="၁၄/">၁၄/</option>
+                </select>
+
+                <select id="nrc_township" onchange="buildNRCString()">
+                  <!-- Dynamically populated via JS -->
+                </select>
+
+                <select id="nrc_type" onchange="buildNRCString()">
+                  <option value="(နိုင်)" selected>(နိုင်)</option>
+                  <option value="(ဧည့်)">(ဧည့်)</option>
+                  <option value="(ပြု)">(ပြု)</option>
+                  <option value="(သ)">(သ)</option>
+                  <option value="(သီ)">(သီ)</option>
+                </select>
+
+                <input type="text" id="nrc_digits" placeholder="၁၂၃၄၅၆" maxlength="6" value="၁၂၁၅၉၀" oninput="buildNRCString()" required>
+              </div>
+              <!-- Hidden full NRC value for internal storage -->
+              <input type="hidden" id="nrc_number_my">
+            </div>
+
+            <!-- Date of Issue with Calendar Picker -->
+            <div class="form-group">
+              <label>ထုတ်ပေးသည့်နေ့စွဲ (Date of Issue / 日付) <span class="req">*</span></label>
+              <div class="date-picker-row">
+                <input type="date" id="issue_date_calendar" onchange="handleDateCalendarChange('issue')">
+                <input type="text" id="issue_date_my" placeholder="၁၀.၀၃.၂၀၁၈" value="၁၀.၀၃.၂၀၁၈" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>ကိုင်ဆောင်သူ အမည် (Name / 氏名) <span class="req">*</span></label>
+              <input type="text" id="holder_name_my" placeholder="ဥပမာ - မောင်မောင်" required>
+            </div>
+
+            <div class="form-group">
+              <label>အဘအမည် (Father's Name / 父の氏名) <span class="req">*</span></label>
+              <input type="text" id="father_name_my" placeholder="ဥပမာ - ဦးအောင်အောင်" required>
+            </div>
+
+            <div class="form-row">
+              <!-- Date of Birth with Calendar Picker -->
+              <div class="form-group">
+                <label>မွေးသက္ကရာဇ် (DOB / 生年月日) <span class="req">*</span></label>
+                <div class="date-picker-row">
+                  <input type="date" id="date_of_birth_calendar" onchange="handleDateCalendarChange('dob')">
+                  <input type="text" id="date_of_birth_my" placeholder="၁၂.၀၅.၂၀၀၀" value="၁၂.၀၅.၂၀၀၀" required>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>လူမျိုး/ဘာသာ (Race & Religion / 民族・宗教)</label>
+                <input type="text" id="race_religion_my" value="ဗမာ/ဗုဒ္ဓ">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>အရပ်အမြင့် (Height / 身長)</label>
+                <input type="text" id="height_my" placeholder="5' 4&quot;" value="5' 4&quot;">
+              </div>
+              <div class="form-group">
+                <label>သွေးအမျိုးအစား (Blood Group / 血液型)</label>
+                <select id="blood_type" onchange="handleMyanmarLiveInput()">
+                  <option value="">မသိရှိပါ (-)</option>
+                  <option value="A">A 型 (A Positive/Negative)</option>
+                  <option value="B" selected>B 型 (B Positive/Negative)</option>
+                  <option value="O">O 型 (O Positive/Negative)</option>
+                  <option value="AB">AB 型 (AB Positive/Negative)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>ထင်ရှားသောအမှတ်အသား (Distinguished Marks / 特徴)</label>
+              <input type="text" id="distinguished_marks" placeholder="ဥပမာ - မှဲ့ရှိ / None" value="None">
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>အရာရှိအမည် (Issuing Officer Name / 氏名)</label>
+                <input type="text" id="officer_name_my" placeholder="ဥပမာ - ဦးဝင်းနိုင်" value="ဦးဝင်းနိုင်">
+              </div>
+              <div class="form-group">
+                <label>အရာရှိရာထူး (Issuing Officer Rank / 階級)</label>
+                <input type="text" id="officer_rank_my" placeholder="လဝကမှူး" value="မြို့နယ်ဦးစီးမှူး">
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Reverse Side Data (မြန်မာ) -->
+          <div class="form-section">
+            <h3 class="section-title">ကျောဘက်အချက်အလက်များ (Reverse Side Data / 裏面)</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>စဉ်အမှတ် (Sr. No: / 整理番号)</label>
+                <input type="text" id="card_sr_no" placeholder="ဥပမာ - ၁၂၃၄" value="1234">
+              </div>
+              <div class="form-group">
+                <label>လက်မှတ်နံပါတ် (Certificate No: / 証明書番号)</label>
+                <input type="text" id="cert_no" placeholder="ဥပမာ - ၅၆၇၈" value="5678">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>အလုပ်အကိုင် (Occupation / 職業)</label>
+              <input type="text" id="occupation_my" placeholder="ဥပမာ - ကျောင်းသား / မှီခို" value="ကျောင်းသား">
+            </div>
+
+            <div class="form-group">
+              <label>နေရပ်လိပ်စာ (Address / 住所) <span class="req">*</span></label>
+              <textarea id="address_my" rows="2" placeholder="ဥပမာ - အမှတ်(၁၂)၊ လမ်း ၃၀၊ ချမ်းအေးသာစံမြို့နယ်၊ မန္တလေးမြို့။" required></textarea>
+            </div>
+          </div>
+
+          <!-- Section 3: Translator Info for Japanese Attestation -->
+          <div class="form-section">
+            <h3 class="section-title">ဘာသာပြန်ဆိုသူ အချက်အလက် (Translator Details for Japanese Template)</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ဘာသာပြန်သူ အမည်</label>
+                <input type="text" id="translator_name" value="Daw Ei Yupa Aung">
+              </div>
+              <div class="form-group">
+                <label>အရည်အချင်း / ရာထူး</label>
+                <input type="text" id="translator_qual" value="JLPT N2, Certified Translator">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>ဖုန်းနံပါတ် (電話)</label>
+                <input type="text" id="translator_phone" value="+95 9 123456789">
+              </div>
+              <div class="form-group">
+                <label>အီးမေးလ် (電子メール)</label>
+                <input type="text" id="translator_email" value="translator@notary.com">
+              </div>
+            </div>
+            <div class="form-group">
+              <label>လိပ်စာ / အဖွဲ့အစည်း</label>
+              <input type="text" id="translator_address" value="Mandalay Translation & Notary Bureau, Myanmar">
+            </div>
+          </div>
+
+          <!-- Section 4: Manual Translation Adjustments -->
+          <div class="form-section">
+            <div class="section-header-flex">
+              <h3 class="section-title">ဘာသာပြန် တည်းဖြတ်ရန် (Manual Adjustments)</h3>
+              <div class="lang-pill-selector">
+                <button type="button" class="pill-btn active" id="btnEditEn" onclick="switchEditLang('en')">English</button>
+                <button type="button" class="pill-btn" id="btnEditJa" onclick="switchEditLang('ja')">日本語</button>
+              </div>
+            </div>
+
+            <!-- English Fields -->
+            <div id="editGroupEn" class="edit-group active">
+              <div class="form-group">
+                <label>CSC No. (English)</label>
+                <input type="text" id="nrc_number_en">
+              </div>
+              <div class="form-group">
+                <label>Date of Issue (English)</label>
+                <input type="text" id="issue_date_en">
+              </div>
+              <div class="form-group">
+                <label>Name (English)</label>
+                <input type="text" id="holder_name_en" data-sync="student_name">
+              </div>
+              <div class="form-group">
+                <label>Father's Name (English)</label>
+                <input type="text" id="father_name_en">
+              </div>
+              <div class="form-group">
+                <label>Date of Birth (English)</label>
+                <input type="text" id="date_of_birth_en">
+              </div>
+              <div class="form-group">
+                <label>Race/Religion (English)</label>
+                <input type="text" id="race_religion_en">
+              </div>
+              <div class="form-group">
+                <label>Occupation (English)</label>
+                <input type="text" id="occupation_en">
+              </div>
+              <div class="form-group">
+                <label>Address (English)</label>
+                <textarea id="address_en" rows="2"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>Officer Name</label>
+                  <input type="text" id="officer_name_en">
+                </div>
+                <div class="form-group">
+                  <label>Officer Rank</label>
+                  <input type="text" id="officer_rank_en">
+                </div>
+              </div>
+            </div>
+
+            <!-- Japanese Fields -->
+            <div id="editGroupJa" class="edit-group">
+              <div class="form-group">
+                <label>整理番号 (CSC No.)</label>
+                <input type="text" id="nrc_number_ja">
+              </div>
+              <div class="form-group">
+                <label>日付 (Date of Issue)</label>
+                <input type="text" id="issue_date_ja">
+              </div>
+              <div class="form-group">
+                <label>氏名 (Japanese Katakana)</label>
+                <input type="text" id="holder_name_ja">
+              </div>
+              <div class="form-group">
+                <label>父の氏名 (Father's Name)</label>
+                <input type="text" id="father_name_ja">
+              </div>
+              <div class="form-group">
+                <label>生年月日 (Date of Birth)</label>
+                <input type="text" id="date_of_birth_ja">
+              </div>
+              <div class="form-group">
+                <label>民族・宗教 (Race/Religion)</label>
+                <input type="text" id="race_religion_ja">
+              </div>
+              <div class="form-group">
+                <label>職業 (Occupation)</label>
+                <input type="text" id="occupation_ja">
+              </div>
+              <div class="form-group">
+                <label>住所 (Address)</label>
+                <textarea id="address_ja" rows="2"></textarea>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>交付者 氏名</label>
+                  <input type="text" id="officer_name_ja">
+                </div>
+                <div class="form-group">
+                  <label>交付者 階級</label>
+                  <input type="text" id="officer_rank_ja">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-bottom-actions">
+            <button type="submit" class="btn btn-save">💾 ဒေတာသိမ်းဆည်းမည်</button>
+            <button type="button" class="btn btn-reset" onclick="resetCurrentForm()">အသစ်ပြန်စရန်</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: 1:1 EXACT DOCUMENT TEMPLATE (ပုံစံတူကွက်တိ) -->
+    <section class="panel template-panel">
+      <div class="panel-header">
+        <h2>၂။ တရားဝင် Notary Document Live Template</h2>
+        <div class="tab-pill-group">
+          <button type="button" class="tab-pill active" id="pillEn" onclick="switchTemplateTab('en')">English Template</button>
+          <button type="button" class="tab-pill" id="pillJa" onclick="switchTemplateTab('ja')">日本語 テンプレート</button>
+        </div>
+      </div>
+
+      <div class="export-floating-bar">
+        <button type="button" class="btn-exp docx" onclick="exportDocument('docx')">📄 Word (.docx) ထုတ်ယူမည်</button>
+        <button type="button" class="btn-exp pdf" onclick="window.print()">📕 PDF ထုတ်ယူမည်</button>
+      </div>
+
+      <div class="panel-body preview-scroll">
+        
+        <!-- ========================================================= -->
+        <!-- ENGLISH TEMPLATE (1:1 Exact Match)                        -->
+        <!-- ========================================================= -->
+        <div id="templateViewEn" class="notary-doc-paper active">
+          <!-- Top Tag -->
+          <div class="doc-top-tag">&lt;Notary Translation&gt;</div>
+
+          <!-- Document Center Title -->
+          <div class="doc-center-title">
+            CITIZEN SCRUTINY CARD
+          </div>
+
+          <!-- FRONT SIDE (Photo Left + Details Right) -->
+          <div class="front-layout-flex">
+            <!-- Left Box: Photo -->
+            <div class="photo-box-bordered">
+              <p>Photo of the bearer is affixed and sealed with seal of immigration.</p>
+            </div>
+
+            <!-- Right Details: Table -->
+            <div class="details-table-wrapper">
+              <table class="exact-table">
+                <tr>
+                  <td class="col-lbl">CSC No.</td>
+                  <td class="col-val"><span id="doc_en_nrc" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Date</td>
+                  <td class="col-val"><span id="doc_en_issued" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Name</td>
+                  <td class="col-val"><span id="doc_en_name" class="field-val strong-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Father's Name</td>
+                  <td class="col-val"><span id="doc_en_father" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Date of Birth</td>
+                  <td class="col-val"><span id="doc_en_dob" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Race/Religion</td>
+                  <td class="col-val"><span id="doc_en_race" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Height</td>
+                  <td class="col-val">
+                    <span id="doc_en_height" class="field-val"></span>
+                    <span style="margin-left: 12px; margin-right: 4px;">Blood Group</span>
+                    <span id="doc_en_blood" class="field-val"></span>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Distinguished Marks</td>
+                  <td class="col-val"><span id="doc_en_marks" class="field-val"></span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Issuing Officer Signature Section -->
+          <div class="officer-signature-block">
+            <p>Signed xxx</p>
+            <p>Issuing Officer</p>
+            <p>Name: <span id="doc_en_officer_name" class="field-val"></span></p>
+            <p>Rank: <span id="doc_en_officer_rank" class="field-val"></span></p>
+          </div>
+
+          <!-- REVERSE SIDE (Center Heading) -->
+          <div class="reverse-side-title">
+            <u>(Reverse Side)</u>
+          </div>
+
+          <!-- Sr. No Line -->
+          <div class="sr-no-line">
+            Sr. <u>No</u> : <span id="doc_en_sr_no" class="field-val"></span>
+          </div>
+
+          <!-- REVERSE SIDE (Thumb Left + Details Right) -->
+          <div class="reverse-layout-flex">
+            <!-- Left Box: Thumb Impression -->
+            <div class="thumb-box-bordered">
+              <p>Impression<br>of<br>Left thumb<br>is seen.</p>
+            </div>
+
+            <!-- Right Details: Table -->
+            <div class="details-table-wrapper">
+              <table class="exact-table">
+                <tr>
+                  <td class="col-lbl">Certificate No:</td>
+                  <td class="col-val"><span id="doc_en_cert_no" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Occupation:</td>
+                  <td class="col-val"><span id="doc_en_job" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Address:</td>
+                  <td class="col-val"><span id="doc_en_address" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">Sign of the bearer</td>
+                  <td class="col-val"><span class="field-val"><u>xxx</u></span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rules List -->
+          <div class="rules-block">
+            <ol>
+              <li>The bearer shall always bring along this card.</li>
+              <li>In case of loss and damage, the bearer shall immediately report to the Township Immigration Office and Police station.</li>
+              <li>On attaining the age of (-), this card shall be renewed. Otherwise, the bearer shall be taken action.</li>
+            </ol>
+          </div>
+
+          <!-- Bottom Notary Certificate Text -->
+          <div class="authenticated-line">
+            <strong>Authenticated, true and correct English Translation.</strong>
+          </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- JAPANESE TEMPLATE (1:1 Exact Match image_c272bd.png)      -->
+        <!-- ========================================================= -->
+        <div id="templateViewJa" class="notary-doc-paper">
+          <!-- Top Tag -->
+          <div class="doc-top-tag">&lt;緬和翻訳文&gt;</div>
+
+          <!-- Document Center Title -->
+          <div class="doc-center-title">
+            国民登録証書
+          </div>
+
+          <!-- FRONT SIDE (Photo Left + Details Right) -->
+          <div class="front-layout-flex">
+            <!-- Left Box: Photo Statement -->
+            <div class="photo-box-bordered">
+              <p>本人の写真に<br>移民署の<br>丸印が<br>押印された。</p>
+            </div>
+
+            <!-- Right Details: Table -->
+            <div class="details-table-wrapper">
+              <table class="exact-table">
+                <tr>
+                  <td class="col-lbl">整理番号</td>
+                  <td class="col-val"><span id="doc_ja_nrc" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">日付</td>
+                  <td class="col-val"><span id="doc_ja_issued" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">氏名</td>
+                  <td class="col-val"><span id="doc_ja_name" class="field-val strong-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">父の氏名</td>
+                  <td class="col-val"><span id="doc_ja_father" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">生年月日</td>
+                  <td class="col-val"><span id="doc_ja_dob" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">民族・宗教</td>
+                  <td class="col-val"><span id="doc_ja_race" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">身長</td>
+                  <td class="col-val">
+                    <span id="doc_ja_height" class="field-val"></span>
+                    <span style="margin-left: 10px; margin-right: 2px;">血液型</span>
+                    <span id="doc_ja_blood" class="field-val"></span>型
+                  </td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">特徴</td>
+                  <td class="col-val"><span id="doc_ja_marks" class="field-val">なし</span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Officer Signature Block -->
+          <div class="officer-signature-block">
+            <p>署名あり</p>
+            <p>交付者</p>
+            <p>氏名：<span id="doc_ja_officer_name" class="field-val"></span></p>
+            <p>階級：<span id="doc_ja_officer_rank" class="field-val"></span></p>
+          </div>
+
+          <!-- REVERSE SIDE (Center Heading) -->
+          <div class="reverse-side-title">
+            <u>（裏面）</u>
+          </div>
+
+          <!-- Sr. No Line -->
+          <div class="sr-no-line">
+            整理番号 : <span id="doc_ja_sr_no" class="field-val"></span>
+          </div>
+
+          <!-- REVERSE SIDE (Thumb Left + Details Right) -->
+          <div class="reverse-layout-flex">
+            <!-- Left Box: Thumb Impression -->
+            <div class="thumb-box-bordered">
+              <p>左拇印</p>
+            </div>
+
+            <!-- Right Details: Table -->
+            <div class="details-table-wrapper">
+              <table class="exact-table">
+                <tr>
+                  <td class="col-lbl">証明書番号</td>
+                  <td class="col-val"><span id="doc_ja_cert_no" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">職業</td>
+                  <td class="col-val"><span id="doc_ja_job" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">住所</td>
+                  <td class="col-val"><span id="doc_ja_address" class="field-val"></span></td>
+                </tr>
+                <tr>
+                  <td class="col-lbl">署名</td>
+                  <td class="col-val"><span class="field-val"><u>あり</u></span></td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <!-- Rules List (JA) -->
+          <div class="rules-block">
+            <p>（１）必ず携行するのは義務付けられている。</p>
+            <p>（２）紛失、汚れた場合 所轄警察署、入国管理人口省に必ず報告する義務。</p>
+            <p>（３）満 (-) 歳を達した時更新を受ける義務。怠った場合には罰せる。</p>
+          </div>
+
+          <!-- Notary Attestation Block (Exact Matching image_c272bd.png) -->
+          <div class="ja-notary-attestation-block">
+            <p class="auth-headline"><strong>Authenticated, true and correct Japanese Translation from Myanmar Version.</strong></p>
+            <p class="trans-by-line"><strong>Translated by:翻訳者：</strong></p>
+            
+            <div class="trans-meta-details">
+              <p><span id="doc_ja_trans_name">Daw Ei Yupa Aung</span> <span id="doc_ja_trans_qual">(Certified Translator)</span></p>
+              <p id="doc_ja_trans_org">Mandalay Translation & Notary Bureau</p>
+              <p id="doc_ja_trans_addr">Mandalay, Myanmar</p>
+              <p>電話：<span id="doc_ja_trans_phone">+95 9 123456789</span></p>
+              <p>電子メール：<span id="doc_ja_trans_email">translator@notary.com</span></p>
+              <p>作成：<span id="doc_ja_trans_date">令和8年11月8日</span></p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script src="js/script.js"></script>
+  <script src="sync-fields.js"></script>
+</body>
+</html>

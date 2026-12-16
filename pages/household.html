@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notary Household Register Live Translation System (Form 66/6)</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pyidaungsu:wght@400;700&family=Noto+Sans+JP:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Pyidaungsu', sans-serif;
+      background-color: #f3f4f6;
+      overflow: hidden;
+    }
+    .workspace-container {
+      display: flex;
+      padding: 12px;
+      box-sizing: border-box;
+      width: 100vw;
+      height: calc(100vh - 68px);
+      user-select: none;
+    }
+    .panel {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+      min-width: 280px;
+    }
+    #leftEditorPanel {
+      width: 42%;
+    }
+    #rightTemplatePanel {
+      flex: 1;
+    }
+    .resizer-bar {
+      width: 10px;
+      cursor: col-resize;
+      background: #cbd5e1;
+      margin: 0 4px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+    .resizer-bar:hover, .resizer-bar.dragging {
+      background: #3b82f6;
+    }
+    .resizer-bar::after {
+      content: "⋮";
+      color: #475569;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .preview-scroll {
+      overflow-y: auto;
+      overflow-x: auto;
+      padding: 15px;
+      background: #525659;
+      flex: 1;
+      user-select: text;
+    }
+    .editor-scroll {
+      overflow-y: auto;
+      padding: 15px;
+      background: #fff;
+      flex: 1;
+      user-select: text;
+    }
+    .notary-doc-paper {
+      width: 100%;
+      min-width: 920px;
+      min-height: 1100px;
+      background: #ffffff;
+      padding: 35px;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      margin: 0 auto;
+      display: none;
+    }
+    .notary-doc-paper.active {
+      display: block;
+    }
+    .table-responsive-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 15px;
+    }
+    .household-table {
+      width: 100%;
+      min-width: 880px;
+      border-collapse: collapse;
+      font-size: 10.5px;
+    }
+    .household-table th, .household-table td {
+      border: 1px solid #000;
+      padding: 6px 4px;
+      text-align: center;
+      vertical-align: middle;
+      word-break: break-word;
+    }
+    .household-table th {
+      background-color: #f2f2f2;
+      font-weight: bold;
+      white-space: nowrap;
+    }
+    .member-input-card {
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .btn-remove-member {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .export-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 15px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .btn-exp {
+      padding: 7px 12px;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      font-size: 12px;
+    }
+    .btn-docx { background: #2b579a; }
+    .btn-pdf { background: #d9381e; }
+    .ai-status-pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-weight: 600;
+    }
+  </style>
+<link rel="stylesheet" href="metro-theme.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-container">
+      <div class="brand">
+        <h1>Household Register Management & Live Translation (Form 66/6)</h1>
+        <p>မြန်မာ ↔ English ↔ 日本語 (Auto AI & Instant Matching)</p>
+      </div>
+      <div class="role-selector">
+        <a href="notary-nrc.html" class="btn-toggle" style="text-decoration: none; display: inline-block;">
+          🪪 NRC Translation သို့သွားရန်
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-container" id="workspaceContainer">
+    
+    <!-- LEFT PANEL: Myanmar Input Form -->
+    <section class="panel editor-panel" id="leftEditorPanel">
+      <div class="panel-header">
+        <h2>၁။ အိမ်ထောင်စုစာရင်း ထည့်သွင်းရန်</h2>
+        <span class="ai-status-pill" id="aiStatusIndicator">● Ready (Auto AI)</span>
+      </div>
+
+      <div class="editor-scroll">
+        <form id="householdLiveForm">
+          
+          <div class="form-section">
+            <h3 class="section-title">အိမ်ထောင်စု အထွေထွေအချက်အလက်များ</h3>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>မိသားစုအမှတ် (Family No.) <span class="req">*</span></label>
+                <input type="text" id="hh_family_no" value="1234/B" oninput="onAnyInputChanged()" required>
+              </div>
+              <div class="form-group">
+                <label>အိမ်အမှတ် (House No.)</label>
+                <input type="text" id="hh_house_no" value="15" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>တိုင်းဒေသကြီး/ပြည်နယ်</label>
+                <input type="text" id="hh_region_my" value="မန္တလေးတိုင်းဒေသကြီး" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>မြို့နယ်</label>
+                <input type="text" id="hh_township_my" value="ချမ်းအေးသာစံမြို့နယ်" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>ရပ်ကွက်</label>
+                <input type="text" id="hh_ward_my" value="ပြည်ကြီးပျော်ဘွယ်ရပ်ကွက်" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>လမ်း</label>
+                <input type="text" id="hh_street_my" value="၃၀ လမ်း" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>စခန်း (Police Station)</label>
+                <input type="text" id="hh_police_my" value="မြို့မရဲစခန်း" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>ကျေးရွာအုပ်စု / ရွာ</label>
+                <input type="text" id="hh_village_my" value="-" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>စာရင်းသွင်းနေ့စွဲ</label>
+                <input type="text" id="hh_issued_my" value="15.01.2020" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>စစ်ဆေးသည့်နေ့စွဲ</label>
+                <input type="text" id="hh_checked_my" value="10.10.2024" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>ကျား</label>
+                <input type="number" id="hh_male_cnt" value="1" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>မ</label>
+                <input type="number" id="hh_female_cnt" value="1" oninput="onAnyInputChanged()">
+              </div>
+              <div class="form-group">
+                <label>စုစုပေါင်း</label>
+                <input type="number" id="hh_total_cnt" value="2" oninput="onAnyInputChanged()">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>ဌာနအုပ်ချုပ်ရေးမှူး / အရာရှိ</label>
+              <input type="text" id="hh_officer_my" value="ဦးဝင်းနိုင်" oninput="onAnyInputChanged()">
+            </div>
+          </div>
+
+          <!-- Dynamic Family Members Entry -->
+          <div class="form-section">
+            <div class="section-header-flex">
+              <h3 class="section-title">မိသားစုဝင်များ စာရင်း</h3>
+              <button type="button" class="btn btn-sm btn-primary" onclick="addMemberInputRow()">+ မိသားစုဝင် ထပ်ထည့်မည်</button>
+            </div>
+            
+            <div id="membersInputContainer"></div>
+          </div>
+
+          <div class="form-bottom-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+            <button type="button" class="btn btn-save" style="background: #4f46e5;" onclick="triggerServerAITranslate(true)">✨ AI ဖြင့် ဘာသာပြန်မည်</button>
+            <button type="button" class="btn btn-save" style="background: #10b981;" onclick="saveHouseholdToDB()">💾 ဒေတာသိမ်းဆည်းမည်</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- DRAGGABLE RESIZER BAR -->
+    <div class="resizer-bar" id="dragResizer" title="ဘယ်/ညာ ဆွဲ၍ အကျယ်အဝန်း ချိန်ညှိနိုင်ပါသည်"></div>
+
+    <!-- RIGHT PANEL: NOTARY LIVE TEMPLATE PREVIEW -->
+    <section class="panel template-panel" id="rightTemplatePanel">
+      <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px;">
+        <h2 style="font-size: 15px; margin: 0;">၂။ တရားဝင် Notary Live Document Template</h2>
+        <div class="tab-pill-group">
+          <button type="button" class="tab-pill active" id="pillHhEn" onclick="switchHhTemplateTab('en')">English Template</button>
+          <button type="button" class="tab-pill" id="pillHhJa" onclick="switchHhTemplateTab('ja')">日本語 テンプレート</button>
+        </div>
+      </div>
+
+      <!-- Export Bar -->
+      <div class="export-bar">
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-exp btn-docx" onclick="exportHouseholdDocx()">📄 Word (.docx) ထုတ်ယူမည်</button>
+          <button type="button" class="btn-exp btn-pdf" onclick="exportHouseholdPdf()">📕 PDF ထုတ်ယူမည်</button>
+        </div>
+        <span style="font-size: 11px; color: #64748b;">💡 အလယ်မျဉ်း <b>⋮</b> ကိုဆွဲ၍ စာရွက်အကျယ် ချဲ့ကြည့်နိုင်ပါသည်</span>
+      </div>
+
+      <div class="preview-scroll">
+        
+        <!-- ENGLISH HOUSEHOLD TEMPLATE -->
+        <div id="hhTemplateViewEn" class="notary-doc-paper active">
+          <div style="text-align: right; font-size: 11px; font-weight: bold; margin-bottom: 5px;"><Notary Translation></div>
+          <div style="font-size: 9.5px; margin-bottom: 12px; font-style: italic;">
+            This Family Register has no connection with the right of property of land, building and apartment.
+          </div>
+
+          <div style="text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 15px; line-height: 1.4;">
+            Republic of the Union of Myanmar<br>
+            Department of Immigration and National Registration<br>
+            Household Register
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 10px; line-height: 1.5;">
+            <div>
+              <strong>Form 66/6 (Owner)</strong><br>
+              Family No. <span id="doc_en_hh_family_no"></span><br>
+              House No. <span id="doc_en_hh_house_no"></span><br>
+              Date of Register: <span id="doc_en_hh_issued"></span>
+            </div>
+            <div>
+              Region/State: <span id="doc_en_hh_region">Mandalay Region</span><br>
+              Town: <span id="doc_en_hh_township">Chanayethazan Township</span><br>
+              Ward: <span id="doc_en_hh_ward">Pyi Gyi Pyaw Bwal Ward</span><br>
+              Street: <span id="doc_en_hh_street">30th Street</span>
+            </div>
+            <div>
+              Township: <span id="doc_en_hh_township2">Chanayethazan Township</span><br>
+              Police Station: <span id="doc_en_hh_police">Myoma Police Station</span><br>
+              Village Tract: <span id="doc_en_hh_vtract">-</span><br>
+              Village: <span id="doc_en_hh_village">-</span>
+            </div>
+          </div>
+
+          <div class="table-responsive-wrapper">
+            <table class="household-table">
+              <thead>
+                <tr>
+                  <th style="width: 3%;" rowspan="2">Sr</th>
+                  <th style="width: 14%;" rowspan="2">Name</th>
+                  <th colspan="3">Date of Birth</th>
+                  <th colspan="2">Sex</th>
+                  <th style="width: 12%;" rowspan="2">Father's Name</th>
+                  <th style="width: 12%;" rowspan="2">Mother's Name</th>
+                  <th style="width: 10%;" rowspan="2">Relationship</th>
+                  <th style="width: 9%;" rowspan="2">Occupation</th>
+                  <th style="width: 14%;" rowspan="2">Citizen Scrutiny Card No.</th>
+                  <th style="width: 6%;" rowspan="2">Race</th>
+                  <th style="width: 6%;" rowspan="2">Citizen</th>
+                  <th style="width: 6%;" rowspan="2">Religion</th>
+                  <th style="width: 5%;" rowspan="2">Remarks</th>
+                </tr>
+                <tr>
+                  <th style="width: 3%;">Date</th><th style="width: 3%;">Month</th><th style="width: 4%;">Year</th>
+                  <th style="width: 2%;">M</th><th style="width: 2%;">F</th>
+                </tr>
+              </thead>
+              <tbody id="doc_en_members_tbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 15px; font-size: 10.5px; line-height: 1.6;">
+            <strong>On the reverse side</strong><br>
+            Checked on Date: <span id="doc_en_hh_checked"></span> | 
+            Male: <span id="doc_en_hh_male"></span> | 
+            Female: <span id="doc_en_hh_female"></span> | 
+            Total: <span id="doc_en_hh_total"></span><br>
+            Signed/xxx <span id="doc_en_hh_officer">U Win Naing</span>, Head officer
+          </div>
+
+          <div style="margin-top: 30px; border-top: 1px solid #ccc; padding-top: 10px; font-size: 11px;">
+            <strong>Authenticated, true and correct English Translation.</strong>
+          </div>
+        </div>
+
+        <!-- JAPANESE HOUSEHOLD TEMPLATE -->
+        <div id="hhTemplateViewJa" class="notary-doc-paper">
+          <div style="text-align: right; font-size: 11px; font-weight: bold; margin-bottom: 5px;">＜緬和翻訳文＞</div>
+          <div style="font-size: 9.5px; margin-bottom: 12px; font-style: italic;">
+            このリストは不動産の所有権に関係ありません。
+          </div>
+
+          <div style="text-align: center; font-weight: bold; font-size: 13px; margin-bottom: 15px; line-height: 1.4;">
+            ミャンマー連邦政府<br>
+            移民・国民登録管理局<br>
+            世帯員一覧表
+          </div>
+
+          <div style="display: flex; justify-content: space-between; font-size: 10.5px; margin-bottom: 10px; line-height: 1.5;">
+            <div>
+              <strong>用紙 66/6（本人）</strong><br>
+              家族番号：<span id="doc_ja_hh_family_no"></span><br>
+              番地：<span id="doc_ja_hh_house_no"></span><br>
+              記入日：<span id="doc_ja_hh_issued"></span>
+            </div>
+            <div>
+              管区・州：<span id="doc_ja_hh_region">マンダレー管区</span><br>
+              市：<span id="doc_ja_hh_township">チャンエイターザン郡</span><br>
+              小区：<span id="doc_ja_hh_ward">ピィージーピョーブェ区</span><br>
+              通り：<span id="doc_ja_hh_street">30通り</span>
+            </div>
+            <div>
+              地区：<span id="doc_ja_hh_township2">チャンエイターザン郡</span><br>
+              所轄警察署：<span id="doc_ja_hh_police">ミョーマ警察署</span><br>
+              村落：<span id="doc_ja_hh_vtract">-</span><br>
+              村：<span id="doc_ja_hh_village">-</span>
+            </div>
+          </div>
+
+          <div class="table-responsive-wrapper">
+            <table class="household-table">
+              <thead>
+                <tr>
+                  <th style="width: 3%;" rowspan="2">項</th>
+                  <th style="width: 14%;" rowspan="2">氏名</th>
+                  <th colspan="3">生年月日</th>
+                  <th colspan="2">性別</th>
+                  <th style="width: 12%;" rowspan="2">父親の氏名</th>
+                  <th style="width: 12%;" rowspan="2">母親の氏名</th>
+                  <th style="width: 10%;" rowspan="2">続き柄</th>
+                  <th style="width: 9%;" rowspan="2">職業</th>
+                  <th style="width: 14%;" rowspan="2">国民登録カード番号</th>
+                  <th style="width: 6%;" rowspan="2">民族</th>
+                  <th style="width: 6%;" rowspan="2">国籍</th>
+                  <th style="width: 6%;" rowspan="2">宗教</th>
+                  <th style="width: 5%;" rowspan="2">Remarks</th>
+                </tr>
+                <tr>
+                  <th style="width: 3%;">日</th><th style="width: 3%;">月</th><th style="width: 4%;">年</th>
+                  <th style="width: 2%;">男</th><th style="width: 2%;">女</th>
+                </tr>
+              </thead>
+              <tbody id="doc_ja_members_tbody"></tbody>
+            </table>
+          </div>
+
+          <div style="margin-top: 15px; font-size: 10.5px; line-height: 1.6;">
+            裏面審査記録 日付：<span id="doc_ja_hh_checked"></span><br>
+            男 <span id="doc_ja_hh_male"></span> ＋ 女 <span id="doc_ja_hh_female"></span> ＝ <span id="doc_ja_hh_total"></span> 名<br>
+            署名済み、<span id="doc_ja_hh_officer">ウー・ウィン・ナイン</span>、管理官
+          </div>
+
+          <div style="margin-top: 30px; border-top: 1px solid #ccc; padding-top: 10px; font-size: 11px;">
+            <p><strong>AUTHENTICATED, true and correct Japanese translation from Myanmar version.</strong></p>
+            <p><strong>Translated by:翻訳者：</strong> Daw Ei Yupa Aung (Certified Translator)</p>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    const API_BASE_URL = '/school';
+    let aiDebounceTimer = null;
+
+    // Resizable Split Pane Logic
+    const resizer = document.getElementById('dragResizer');
+    const leftSide = document.getElementById('leftEditorPanel');
+    const container = document.getElementById('workspaceContainer');
+    let isResizing = false;
+
+    resizer.addEventListener('mousedown', (e) => {
+      isResizing = true;
+      resizer.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+    });
+
+    document.addEventListener('mousemove', (e) => {
+      if (!isResizing) return;
+      const containerOffsetLeft = container.offsetLeft;
+      const pointerRelativeXpos = e.clientX - containerOffsetLeft;
+      const containerWidth = container.offsetWidth;
+      const newLeftWidth = (pointerRelativeXpos / containerWidth) * 100;
+      if (newLeftWidth > 20 && newLeftWidth < 75) {
+        leftSide.style.width = `${newLeftWidth}%`;
+      }
+    });
+
+    document.addEventListener('mouseup', () => {
+      if (isResizing) {
+        isResizing = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = 'default';
+      }
+    });
+
+    // Convert Myanmar Digits to English Digits
+    function convertMyanToEngDigits(str) {
+      if (!str) return "";
+      const myanDigits = ['၀', '၁', '၂', '၃', '၄', '၅', '၆', '၇', '၈', '၉'];
+      let res = String(str);
+      for (let i = 0; i < 10; i++) {
+        res = res.replace(new RegExp(myanDigits[i], 'g'), i);
+      }
+      return res;
+    }
+
+    // Quick Phonetic Engine
+    function quickPhonetic(text, lang) {
+      if (!text) return "";
+      let t = convertMyanToEngDigits(text.trim());
+      const mapEN = {
+        "မောင်": "Maung ", "အောင်": "Aung ", "ကျော်": "Kyaw ", "စိုး": "Soe ", "ဝင်း": "Win ",
+        "နိုင်": "Naing ", "ထွန်း": "Htun ", "မြင့်": "Myint ", "မြတ်": "Myat ", "မြ": "Mya ",
+        "သန်း": "Than ", "အေး": "Aye ", "သန္တာ": "Thandar ", "ခိုင်": "Khaing ", "လှ": "Hla ",
+        "ဦး": "U ", "ဒေါ်": "Daw ", "မ": "Ma ", "အိမ်ထောင်ဦးစီး": "Head of family",
+        "သား": "Son", "သမီး": "Daughter", "ဇနီး": "Wife", "ကျောင်းသား": "Student",
+        "ဗမာ": "Bamar", "နိုင်ငံသား": "Citizen", "ဗုဒ္ဓ": "Buddhism"
+      };
+      const mapJA = {
+        "မောင်": "マウン・", "အောင်": "アウン・", "ကျော်": "チョー・", "စိုး": "ソー・", "ဝင်း": "ウィン・",
+        "နိုင်": "ナイン", "ထွန်း": "トゥン・", "မြင့်": "ミィン・", "မြတ်": "ミャッ", "မြ": "ミャ・",
+        "သန်း": "タン・", "အေး": "エイ・", "သန္တာ": "タンダー・", "ခိုင်": "カイン", "လှ": "フラ・",
+        "ဦး": "ウー・", "ဒေါ်": "ドー・", "မ": "マ・", "အိမ်ထောင်ဦးစီး": "世帯主",
+        "သား": "息子", "သမီး": "娘", "ဇနီး": "妻", "ကျောင်းသား": "学生",
+        "ဗမာ": "ビルマ族", "နိုင်ငံသား": "国民", "ဗုဒ္ဓ": "仏教"
+      };
+      const map = lang === 'en' ? mapEN : mapJA;
+      if (map[t]) return map[t].trim();
+      let res = t;
+      Object.keys(map).forEach(k => {
+        res = res.replace(new RegExp(k, 'g'), map[k]);
+      });
+      return res.replace(/・$/, '').trim();
+    }
+
+    let membersList = [
+      {
+        no: "1",
+        name_my: "အေးသန္တာခိုင်", name_en: "Aye Thandar Khaing", name_ja: "エイ・タンダー・カイン",
+        d: "12", m: "05", y: "2000", sex: "F",
+        father_my: "ဦးမြင့်မြတ်", father_en: "U Myint Myat", father_ja: "ウー・ミィン・ミャッ",
+        mother_my: "ဒေါ်မြမြ", mother_en: "Daw Mya Mya", mother_ja: "ドー・ミャ・ミャ",
+        relation_my: "အိမ်ထောင်ဦးစီး", relation_en: "Head of family", relation_ja: "世帯主",
+        job_my: "ကျောင်းသား", job_en: "Student", job_ja: "学生",
+        nrc_my: "၉/မရတ(နိုင်)၁၂၃၄၅၆", nrc_en: "9/MaRaTa(N)123456", nrc_ja: "9/MaRaTa(N)123456",
+        race_my: "ဗမာ", race_en: "Bamar", race_ja: "ビルマ族",
+        citizen_my: "နိုင်ငံသား", citizen_en: "Citizen", citizen_ja: "国民",
+        religion_my: "ဗုဒ္ဓ", religion_en: "Buddhism", religion_ja: "仏教",
+        remarks: ""
+      }
+    ];
+
+    function renderMembersInput() {
+      const container = document.getElementById('membersInputContainer');
+      container.innerHTML = '';
+      membersList.forEach((m, idx) => {
+        const div = document.createElement('div');
+        div.className = 'member-input-card';
+        div.innerHTML = `
+          <button type="button" class="btn-remove-member" onclick="removeMember(${idx})">✕ ဖျက်မည်</button>
+          <div style="font-weight: bold; margin-bottom: 8px;">မိသားစုဝင် #${idx + 1}</div>
+          <div class="form-row">
+            <div class="form-group"><label>အမည်</label><input type="text" value="${m.name_my}" oninput="updateMemberData(${idx}, 'name_my', this.value)"></div>
+            <div class="form-group"><label>မွေးနေ့ (ရက်/လ/နှစ်)</label>
+              <div style="display: flex; gap: 4px;">
+                <input type="text" placeholder="D" value="${m.d}" oninput="updateMemberData(${idx}, 'd', this.value)">
+                <input type="text" placeholder="M" value="${m.m}" oninput="updateMemberData(${idx}, 'm', this.value)">
+                <input type="text" placeholder="Y" value="${m.y}" oninput="updateMemberData(${idx}, 'y', this.value)">
+              </div>
+            </div>
+            <div class="form-group"><label>ကျား/မ</label>
+              <select onchange="updateMemberData(${idx}, 'sex', this.value)">
+                <option value="M" ${m.sex === 'M' ? 'selected' : ''}>ကျား</option>
+                <option value="F" ${m.sex === 'F' ? 'selected' : ''}>မ</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>အဘအမည်</label><input type="text" value="${m.father_my}" oninput="updateMemberData(${idx}, 'father_my', this.value)"></div>
+            <div class="form-group"><label>အမိအမည်</label><input type="text" value="${m.mother_my}" oninput="updateMemberData(${idx}, 'mother_my', this.value)"></div>
+            <div class="form-group"><label>တော်စပ်ပုံ</label><input type="text" value="${m.relation_my}" oninput="updateMemberData(${idx}, 'relation_my', this.value)"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>မှတ်ပုံတင်အမှတ်</label><input type="text" value="${m.nrc_my}" oninput="updateMemberData(${idx}, 'nrc_my', this.value)"></div>
+            <div class="form-group"><label>အလုပ်အကိုင်</label><input type="text" value="${m.job_my}" oninput="updateMemberData(${idx}, 'job_my', this.value)"></div>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function addMemberInputRow() {
+      membersList.push({
+        no: (membersList.length + 1).toString(),
+        name_my: "", name_en: "", name_ja: "",
+        d: "", m: "", y: "", sex: "M",
+        father_my: "", father_en: "", father_ja: "",
+        mother_my: "", mother_en: "", mother_ja: "",
+        relation_my: "", relation_en: "", relation_ja: "",
+        job_my: "", job_en: "", job_ja: "",
+        nrc_my: "", nrc_en: "", nrc_ja: "",
+        race_my: "ဗမာ", race_en: "Bamar", race_ja: "ビルマ族",
+        citizen_my: "နိုင်ငံသား", citizen_en: "Citizen", citizen_ja: "国民",
+        religion_my: "ဗုဒ္ဓ", religion_en: "Buddhism", religion_ja: "仏教",
+        remarks: ""
+      });
+      renderMembersInput();
+      renderTemplateTables();
+    }
+
+    function removeMember(idx) {
+      membersList.splice(idx, 1);
+      renderMembersInput();
+      renderTemplateTables();
+    }
+
+    function updateMemberData(idx, key, val) {
+      let cleanVal = convertMyanToEngDigits(val);
+      membersList[idx][key] = cleanVal;
+      if (key === 'name_my') { membersList[idx].name_en = quickPhonetic(cleanVal, 'en'); membersList[idx].name_ja = quickPhonetic(cleanVal, 'ja'); }
+      if (key === 'father_my') { membersList[idx].father_en = quickPhonetic(cleanVal, 'en'); membersList[idx].father_ja = quickPhonetic(cleanVal, 'ja'); }
+      if (key === 'mother_my') { membersList[idx].mother_en = quickPhonetic(cleanVal, 'en'); membersList[idx].mother_ja = quickPhonetic(cleanVal, 'ja'); }
+      if (key === 'relation_my') { membersList[idx].relation_en = quickPhonetic(cleanVal, 'en'); membersList[idx].relation_ja = quickPhonetic(cleanVal, 'ja'); }
+      if (key === 'job_my') { membersList[idx].job_en = quickPhonetic(cleanVal, 'en'); membersList[idx].job_ja = quickPhonetic(cleanVal, 'ja'); }
+      if (key === 'nrc_my') { membersList[idx].nrc_en = quickPhonetic(cleanVal, 'en'); membersList[idx].nrc_ja = quickPhonetic(cleanVal, 'ja'); }
+      onAnyInputChanged();
+    }
+
+    function onAnyInputChanged() {
+      renderTemplateTables();
+      clearTimeout(aiDebounceTimer);
+      document.getElementById('aiStatusIndicator').innerText = "⏳ Typing...";
+      aiDebounceTimer = setTimeout(() => {
+        triggerServerAITranslate(false);
+      }, 1200);
+    }
+
+    function renderTemplateTables() {
+      const familyNo = convertMyanToEngDigits(document.getElementById('hh_family_no').value);
+      const houseNo = convertMyanToEngDigits(document.getElementById('hh_house_no').value);
+      const issuedMy = convertMyanToEngDigits(document.getElementById('hh_issued_my').value);
+      const checkedMy = convertMyanToEngDigits(document.getElementById('hh_checked_my').value);
+      const maleCnt = convertMyanToEngDigits(document.getElementById('hh_male_cnt').value);
+      const femaleCnt = convertMyanToEngDigits(document.getElementById('hh_female_cnt').value);
+      const totalCnt = convertMyanToEngDigits(document.getElementById('hh_total_cnt').value);
+
+      ['en', 'ja'].forEach(lang => {
+        document.getElementById(`doc_${lang}_hh_family_no`).innerText = familyNo;
+        document.getElementById(`doc_${lang}_hh_house_no`).innerText = houseNo;
+        document.getElementById(`doc_${lang}_hh_issued`).innerText = issuedMy;
+        document.getElementById(`doc_${lang}_hh_checked`).innerText = checkedMy;
+        document.getElementById(`doc_${lang}_hh_male`).innerText = maleCnt;
+        document.getElementById(`doc_${lang}_hh_female`).innerText = femaleCnt;
+        document.getElementById(`doc_${lang}_hh_total`).innerText = totalCnt;
+
+        const tbody = document.getElementById(`doc_${lang}_members_tbody`);
+        tbody.innerHTML = '';
+        membersList.forEach((m, i) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${i + 1}</td>
+            <td>${m['name_' + lang] || m.name_my}</td>
+            <td>${convertMyanToEngDigits(m.d)}</td>
+            <td>${convertMyanToEngDigits(m.m)}</td>
+            <td>${convertMyanToEngDigits(m.y)}</td>
+            <td>${m.sex === 'M' ? '✓' : ''}</td>
+            <td>${m.sex === 'F' ? '✓' : ''}</td>
+            <td>${m['father_' + lang] || m.father_my}</td>
+            <td>${m['mother_' + lang] || m.mother_my}</td>
+            <td>${m['relation_' + lang] || m.relation_my}</td>
+            <td>${m['job_' + lang] || m.job_my}</td>
+            <td>${convertMyanToEngDigits(m['nrc_' + lang] || m.nrc_my)}</td>
+            <td>${m['race_' + lang] || m.race_my}</td>
+            <td>${m['citizen_' + lang] || m.citizen_my}</td>
+            <td>${m['religion_' + lang] || m.religion_my}</td>
+            <td>${m.remarks}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      });
+    }
+
+    async function triggerServerAITranslate(showAlert = false) {
+      const statusEl = document.getElementById('aiStatusIndicator');
+      statusEl.innerText = "✨ AI Translating...";
+
+      const payload = {
+        hh: {
+          family_no: document.getElementById('hh_family_no').value,
+          region_my: document.getElementById('hh_region_my').value,
+          township_my: document.getElementById('hh_township_my').value,
+          ward_my: document.getElementById('hh_ward_my').value,
+          street_my: document.getElementById('hh_street_my').value,
+          police_my: document.getElementById('hh_police_my').value,
+          officer_my: document.getElementById('hh_officer_my').value
+        },
+        members: membersList
+      };
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/ai-translate-household`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        if (data.success && data.translations) {
+          const { en, ja } = data.translations;
+
+          if (en && en.hh) {
+            document.getElementById('doc_en_hh_region').innerText = en.hh.region_en || payload.hh.region_my;
+            document.getElementById('doc_en_hh_township').innerText = en.hh.township_en || payload.hh.township_my;
+            document.getElementById('doc_en_hh_township2').innerText = en.hh.township_en || payload.hh.township_my;
+            document.getElementById('doc_en_hh_ward').innerText = en.hh.ward_en || payload.hh.ward_my;
+            document.getElementById('doc_en_hh_street').innerText = en.hh.street_en || payload.hh.street_my;
+            document.getElementById('doc_en_hh_police').innerText = en.hh.police_en || payload.hh.police_my;
+          }
+
+          if (ja && ja.hh) {
+            document.getElementById('doc_ja_hh_region').innerText = ja.hh.region_ja || payload.hh.region_my;
+            document.getElementById('doc_ja_hh_township').innerText = ja.hh.township_ja || payload.hh.township_my;
+            document.getElementById('doc_ja_hh_township2').innerText = ja.hh.township_ja || payload.hh.township_my;
+            document.getElementById('doc_ja_hh_ward').innerText = ja.hh.ward_ja || payload.hh.ward_my;
+            document.getElementById('doc_ja_hh_street').innerText = ja.hh.street_ja || payload.hh.street_my;
+            document.getElementById('doc_ja_hh_police').innerText = ja.hh.police_ja || payload.hh.police_my;
+          }
+
+          if (en && en.members) {
+            en.members.forEach((mTrans, idx) => {
+              if (membersList[idx]) {
+                membersList[idx].name_en = mTrans.name || membersList[idx].name_en;
+                membersList[idx].father_en = mTrans.father || membersList[idx].father_en;
+                membersList[idx].mother_en = mTrans.mother || membersList[idx].mother_en;
+                membersList[idx].relation_en = mTrans.relation || membersList[idx].relation_en;
+                membersList[idx].job_en = mTrans.job || membersList[idx].job_en;
+                membersList[idx].nrc_en = convertMyanToEngDigits(mTrans.nrc || membersList[idx].nrc_en);
+              }
+            });
+          }
+
+          if (ja && ja.members) {
+            ja.members.forEach((mTrans, idx) => {
+              if (membersList[idx]) {
+                membersList[idx].name_ja = mTrans.name || membersList[idx].name_ja;
+                membersList[idx].father_ja = mTrans.father || membersList[idx].father_ja;
+                membersList[idx].mother_ja = mTrans.mother || membersList[idx].mother_ja;
+                membersList[idx].relation_ja = mTrans.relation || membersList[idx].relation_ja;
+                membersList[idx].job_ja = mTrans.job || membersList[idx].job_ja;
+                membersList[idx].nrc_ja = convertMyanToEngDigits(mTrans.nrc || membersList[idx].nrc_ja);
+              }
+            });
+          }
+
+          renderTemplateTables();
+          statusEl.innerText = "✅ Groq AI Synced";
+          if (showAlert) alert('AI ဖြင့် အပြည့်အစုံ ဘာသာပြန်ဆိုပြီးပါပြီ။');
+        } else {
+          throw new Error('Server returned false');
+        }
+      } catch (err) {
+        statusEl.innerText = "⚡ Local Synced";
+        if (showAlert) alert('Instant Live Translation Applied!');
+      }
+    }
+
+    async function saveHouseholdToDB() {
+      const payload = {
+        hh: {
+          family_no: document.getElementById('hh_family_no').value,
+          house_no: document.getElementById('hh_house_no').value,
+          region_my: document.getElementById('hh_region_my').value,
+          township_my: document.getElementById('hh_township_my').value,
+          ward_my: document.getElementById('hh_ward_my').value,
+          street_my: document.getElementById('hh_street_my').value,
+          police_my: document.getElementById('hh_police_my').value,
+          village_my: document.getElementById('hh_village_my').value,
+          issued_my: document.getElementById('hh_issued_my').value,
+          checked_my: document.getElementById('hh_checked_my').value,
+          male_cnt: document.getElementById('hh_male_cnt').value,
+          female_cnt: document.getElementById('hh_female_cnt').value,
+          total_cnt: document.getElementById('hh_total_cnt').value,
+          officer_my: document.getElementById('hh_officer_my').value
+        },
+        members: membersList
+      };
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/household-records`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('MySQL Database ထဲသို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
+        } else {
+          alert('သိမ်းဆည်းရာတွင် အမှားရှိနေပါသည်: ' + data.message);
+        }
+      } catch (err) {
+        alert('Server (Port 5000) နှင့် ချိတ်ဆက်၍ မရပါ။');
+      }
+    }
+
+    function exportHouseholdPdf() {
+      const activeTab = document.getElementById('hhTemplateViewEn').classList.contains('active') ? 'hhTemplateViewEn' : 'hhTemplateViewJa';
+      const element = document.getElementById(activeTab);
+      const opt = {
+        margin: 5,
+        filename: 'Household_Register_Notary.pdf',
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2 },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+      };
+      html2pdf().from(element).set(opt).save();
+    }
+
+    function exportHouseholdDocx() {
+  const activePaper = document.querySelector('.notary-doc-paper.active');
+  if (!activePaper) return;
+
+  const cloned = activePaper.cloneNode(true);
+
+  // Word က flex ကို မပံ့ပိုးသောကြောင့် 3-column table အဖြစ် ပြောင်းခြင်း
+  const flexContainers = Array.from(cloned.querySelectorAll('div')).filter(el => {
+    const styleAttr = (el.getAttribute('style') || '').toLowerCase();
+    return styleAttr.includes('display: flex') || styleAttr.includes('display:flex');
+  });
+
+  flexContainers.forEach(flexDiv => {
+    const cols = Array.from(flexDiv.children);
+    if (cols.length === 3) {
+      const layoutTable = document.createElement('table');
+      layoutTable.style.width = '100%';
+      layoutTable.style.borderCollapse = 'collapse';
+      layoutTable.style.marginBottom = '10px';
+      layoutTable.style.fontSize = '10pt';
+
+      const tr = document.createElement('tr');
+      const colWidths = ['30%', '35%', '35%'];
+
+      cols.forEach((col, idx) => {
+        const td = document.createElement('td');
+        td.style.width = colWidths[idx] || '33.33%';
+        td.style.verticalAlign = 'top';
+        td.style.textAlign = 'left';
+        td.style.border = 'none';
+        td.style.padding = '2px 4px';
+        td.innerHTML = col.innerHTML;
+        tr.appendChild(td);
+      });
+
+      layoutTable.appendChild(tr);
+      flexDiv.replaceWith(layoutTable);
+    }
+  });
+
+  // Main data table ကို page width ထဲ အပြည့်ဆံ့အောင် ညှိခြင်း
+  cloned.querySelectorAll('table.household-table').forEach(tbl => {
+    tbl.style.width = '100%';
+    tbl.style.minWidth = '0';
+    tbl.style.tableLayout = 'fixed';
+    tbl.style.borderCollapse = 'collapse';
+    tbl.style.fontSize = '7.5pt';
+  });
+
+  cloned.querySelectorAll('table.household-table th, table.household-table td').forEach(cell => {
+    cell.style.border = '1px solid #000';
+    cell.style.padding = '3px 2px';
+    cell.style.textAlign = 'center';
+    cell.style.verticalAlign = 'middle';
+    cell.style.wordWrap = 'break-word';
+  });
+
+  const htmlContent = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office'
+          xmlns:w='urn:schemas-microsoft-com:office:word'
+          xmlns='http://www.w3.org/TR/REC-html40'>
+    <head>
+      <meta charset="utf-8">
+      <style>
+        @page { size: A4 landscape; margin: 10mm; }
+        body { font-family: 'Pyidaungsu', 'Noto Sans JP', Arial, sans-serif; font-size: 9pt; }
+        table { width: 100%; border-collapse: collapse; }
+        td { vertical-align: top; }
+      </style>
+    </head>
+    <body>${cloned.innerHTML}</body>
+    </html>
+  `;
+
+  const blob = new Blob(['\ufeff', htmlContent], {
+    type: 'application/msword;charset=utf-8'
+  });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const lang = document.getElementById('pillHhJa')?.classList.contains('active') ? 'JA' : 'EN';
+  a.href = url;
+  a.download = `Household_Register_Notary_${lang}.doc`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+    function switchHhTemplateTab(lang) {
+      document.getElementById('pillHhEn').classList.toggle('active', lang === 'en');
+      document.getElementById('pillHhJa').classList.toggle('active', lang === 'ja');
+      document.getElementById('hhTemplateViewEn').classList.toggle('active', lang === 'en');
+      document.getElementById('hhTemplateViewJa').classList.toggle('active', lang === 'ja');
+    }
+
+    window.onload = () => {
+      renderMembersInput();
+      renderTemplateTables();
+    };
+  </script>
+</body>
+</html>
