@@ -292,6 +292,7 @@
         </div>
 
         <button class="btn btn-save" id="btn_save_text" onclick="saveDataToStorage()">Save to LocalStorage & DB</button>
+        <div id="saveStatus" style="font-size:12px; color:#718096; margin-top:4px;"></div>
     </div>
 
     <div class="main-container">
@@ -471,6 +472,7 @@
             if (isApplyingTranslation) return;
             syncOneFormFieldToDocument(formId);
             scheduleTranslation();
+            scheduleAutoSave();
         }
 
         function handleDocumentInput(docId, formId) {
@@ -481,6 +483,7 @@
                 formElement.value = docElement.value;
             }
             scheduleTranslation();
+            scheduleAutoSave();
         }
 
         function syncOneFormFieldToDocument(formId) {
@@ -564,6 +567,20 @@
             }
         }
 
+        let recordId = localStorage.getItem('myanmar_form_record_id') || null;
+        let autoSaveTimer = null;
+
+        function setStatus(msg) {
+            const s = document.getElementById('saveStatus');
+            if (s) s.textContent = msg;
+        }
+
+        function scheduleAutoSave() {
+            setStatus('Saving…');
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(saveDataToStorage, 700);
+        }
+
         function saveDataToStorage() {
             const originalData = {};
             fieldMapping.forEach(item => {
@@ -575,8 +592,10 @@
                 'myanmar_supporter_form_data',
                 JSON.stringify(originalData)
             );
+            setStatus('Saving…');
 
             const payload = {
+                id: recordId,
                 reason_for_support: originalData.inp_reason,
                 method_of_support: originalData.inp_method,
                 signature: originalData.inp_signature,
@@ -597,11 +616,15 @@
                 if (!response.ok || !result.success) {
                     throw new Error(result.error || 'Database save failed');
                 }
-                alert('အချက်အလက်များကို LocalStorage နှင့် MySQL ထဲသို့ သိမ်းဆည်းပြီးပါပြီ။');
+                if (result.recordId) {
+                    recordId = result.recordId;
+                    localStorage.setItem('myanmar_form_record_id', recordId);
+                }
+                setStatus('Saved');
             })
             .catch(error => {
                 console.error('Database Error:', error);
-                alert('Database သို့ သိမ်းဆည်းမရပါ။ Server နှင့် MySQL ကို စစ်ဆေးပါ။\n' + error.message);
+                setStatus('Saved locally only — will retry on your next edit');
             });
         }
 

@@ -10,8 +10,6 @@
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Inter', -apple-system, "Segoe UI", sans-serif; background: var(--paper, #F7F3EA); display: flex; flex-direction: column; min-height: 100vh; }
   nav.topnav { display:flex; align-items:center; gap:4px; padding:10px 14px; background: var(--ink, #262220); position:sticky; top:0; z-index:10; font-size:13px; }
-  nav.topnav .spacer { flex: 1; }
-  nav.topnav .logout { color: #cbbfae; }
   nav.topnav a { padding:7px 16px; border-radius:7px; color:#e8dfd3; text-decoration:none; font-weight:500; }
   nav.topnav a.active { background: var(--accent, #C1502E); color:#fff; font-weight:700; }
 
@@ -20,15 +18,11 @@
 
   .layout-grid { flex: 1; display: flex; align-items: flex-start; gap: 24px; padding: 0 32px 32px 32px; min-height: 0; }
 
-  /* Matches Metro System's own left rail exactly (public/index.html's #tabRail .tab-btn):
-     inactive items have no visible border or card — they're just text sitting on the page's
-     own background — and the active one is a solid dark (var(--ink)) bar, not the accent color. */
-  .tabbar { flex: 0 0 260px; max-width: 280px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 90px; }
-  .tabbar button { font-family: inherit; display: flex; align-items: center; gap: 8px; text-align: left; justify-content: flex-start; border: none; background: var(--line, #E4DCCF); color: var(--ink-soft, #5B544E); padding: 8px 16px; border-radius: 12px 4px 4px 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
+  .tabbar { flex: 0 0 240px; display: flex; flex-direction: column; gap: 8px; position: sticky; top: 90px; }
+  .tabbar button { font-family: inherit; display: flex; align-items: center; gap: 8px; text-align: left; border: 1px solid var(--line, #E4DCCF); background: var(--paper-2, #FFFDF9); color: var(--ink-soft, #5B544E); padding: 12px 14px; border-radius: 12px 4px 4px 12px; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .15s, color .15s; }
   .tabbar button .tab-num { opacity: .7; font-weight: 700; }
-  .tabbar button:hover { background: #D8CFBF; }
-  .tabbar button.active { background: var(--ink, #262220); color: #fff; font-weight: 700; }
-  .tabbar button.active:hover { background: var(--ink, #262220); }
+  .tabbar button:hover { background: var(--accent-soft, #F3DCD2); }
+  .tabbar button.active { background: var(--accent, #C1502E); border-color: var(--accent, #C1502E); color: #fff; font-weight: 700; }
   .tabbar button.active .tab-num { opacity: .85; }
 
   .content-pane { flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; height: calc(100vh - 140px); }
@@ -46,8 +40,6 @@
   <nav class="topnav">
     <a href="/">Metro System</a>
     <a href="/school/" class="active">School Forms</a>
-    <span class="spacer"></span>
-    <a href="/school/logout" class="logout">Log out</a>
   </nav>
 
   <div class="page-header"><h1>School Forms</h1></div>

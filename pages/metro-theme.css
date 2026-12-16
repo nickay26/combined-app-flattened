@@ -1,12 +1,14 @@
 /* Shared visual theme for School Forms, matching the Metro System redesign.
    Linked (not inlined) so every page can share one file. Loaded AFTER each
-   page's own <style> block, so these rules win on equal specificity without
+   page's own <style> block (and after pages/css/style.css, for the three
+   Notary-system pages), so these rules win on equal specificity without
    needing to touch each page's internal structure.
 
    Scope: only the on-screen "chrome" (backgrounds, buttons, headings, labels,
-   inputs) is restyled. Every page here already has an @media print block
-   that resets/hides this chrome for printing, so the certificate's actual
-   printed layout and ink color must never be touched by this file.
+   inputs, panels, tabs) is restyled. Every page here already has an
+   @media print block that resets/hides this chrome for printing, so the
+   certificate's actual printed layout and ink color must never be touched
+   by this file.
 
    IMPORTANT: everything below (other than @import/:root) is wrapped in
    @media screen. These rules use !important so they win the cascade against
@@ -29,6 +31,7 @@
   --ink: #262220;
   --ink-soft: #5B544E;
   --line: #E4DCCF;
+  --neutral-chip: #EFEAE0;
 
   /* Re-point the pages that already use their own theme variables
      (learning_period_cert.html, tax_certificate_en.html, tax_certificate_jp.html)
@@ -37,6 +40,23 @@
   --bg-gray: var(--paper);
   --border-color: var(--line);
   --text-dark: var(--ink);
+
+  /* Re-point the shared pages/css/style.css variables (used by
+     notary-nrc.html, business-license.html and household.html) at the
+     same Metro palette instead of their original blue/slate theme. These
+     three pages build every rule off these custom properties, so this one
+     remap repaints their header, panels, pills, tabs, inputs and buttons
+     without touching css/style.css itself. */
+  --primary: var(--accent-deep);
+  --primary-light: var(--accent);
+  --secondary: var(--ink-soft);
+  --bg-color: var(--paper);
+  --panel-bg: var(--paper-2);
+  --text-main: var(--ink);
+  --text-muted: var(--ink-soft);
+  --border: var(--line);
+  --radius: 14px;
+  --shadow: 0 4px 16px rgba(140, 58, 31, 0.10);
 }
 
 @media screen {
@@ -46,7 +66,7 @@ body {
   background-color: var(--paper) !important;
 }
 
-/* Headings / section & document titles across all six pages. Some of these
+/* Headings / section & document titles across all ten pages. Some of these
    (h2 in Supporter.html, .form-section-title) already have a border to
    recolor; others (doc-title-*, header-title, item-title) have none, so we
    add one rather than just recoloring nothing. */
@@ -56,7 +76,9 @@ h1, h2, h3,
 .form-header h2,
 .doc-title-jp, .doc-title-en,
 .header-title,
-.item-title {
+.item-title,
+.panel-header h2,
+.brand h1 {
   font-family: 'Shippori Mincho', serif !important;
   color: var(--accent-deep) !important;
   border-color: var(--line) !important;
@@ -65,6 +87,11 @@ h2, .form-section-title, .header-title, .dept-header {
   border-bottom: 2px solid var(--line) !important;
   padding-bottom: 6px !important;
 }
+/* Inside the app-header bar itself (notary-nrc / business-license /
+   household) the title sits on a dark accent background, so it needs a
+   light color instead of the usual deep-accent heading color. */
+.app-header .brand h1 { color: var(--paper-2) !important; }
+.app-header .brand p { color: var(--accent-soft) !important; }
 
 /* The "note"/callout boxes each page uses for instructions */
 .note-box {
@@ -91,7 +118,7 @@ textarea,
 select {
   font-family: 'Inter', sans-serif !important;
   border-color: var(--line) !important;
-  border-radius: 6px !important;
+  border-radius: 8px !important;
 }
 input[type="text"]:focus,
 input[type="number"]:focus,
@@ -103,26 +130,62 @@ select:focus {
   box-shadow: 0 0 0 3px var(--accent-soft) !important;
 }
 
-/* Buttons (save / print / add-row, however each page names its classes).
-   "Save" stays its own green on purpose - it's a meaningful, worth-keeping
-   distinction from "Print"/other actions, so we leave .btn-save (and the two
-   tax-certificate pages' inline-styled Save button) alone by not using
-   !important here: an explicit inline background, or a later .btn-save rule
-   in the page's own <style>, still wins over this. */
-button:not(.btn-save),
+/* Buttons (save / print / add-row / export, however each page names its
+   classes). "Save" stays its own green on purpose - it's a meaningful,
+   worth-keeping distinction from "Print"/other actions, so we leave
+   .btn-save (and the two tax-certificate pages' inline-styled Save button)
+   alone by not using !important on its color here: an explicit inline
+   background, or a later .btn-save rule in the page's own <style>, still
+   wins over this. "Reset/start over" buttons get their own neutral
+   treatment instead of the accent color, so Save/Print/Export keep a
+   single clear meaning (the primary action). */
+button:not(.btn-save):not(.btn-reset):not(.btn-toggle):not(.pill-btn):not(.tab-pill):not(.btn-remove-member):not(.tabbar *):not(.minitabs *),
 .btn-print:not(.btn-save),
 input[type="submit"]:not(.btn-save) {
   font-family: 'Inter', sans-serif !important;
-  background: var(--accent);
-  border-color: var(--accent-deep) !important;
-  color: #120202 !important;
-  border-radius: 7px !important;
+  background: var(--accent) !important;
+  border: none !important;
+  color: var(--paper-2) !important;
+  border-radius: 999px !important;
   transition: background .15s !important;
 }
-button:not(.btn-save):hover,
+button:not(.btn-save):not(.btn-reset):not(.btn-toggle):not(.pill-btn):not(.tab-pill):not(.btn-remove-member):not(.tabbar *):not(.minitabs *):hover,
 .btn-print:not(.btn-save):hover,
 input[type="submit"]:not(.btn-save):hover {
-  background: var(--accent-deep);
+  background: var(--accent-deep) !important;
+}
+.btn-save { border-radius: 999px !important; }
+
+/* Reset / start-over buttons: neutral chip, not the primary accent. */
+.btn-reset {
+  background: var(--neutral-chip) !important;
+  color: var(--ink-soft) !important;
+  border: none !important;
+  border-radius: 999px !important;
+  font-family: 'Inter', sans-serif !important;
+}
+.btn-reset:hover { background: var(--line) !important; }
+
+/* Small icon/utility buttons (remove a family member / repeat row, etc.)
+   keep a compact pill rather than the big primary-action shape. */
+.btn-remove-member {
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 999px !important;
+}
+.btn-remove-member:hover {
+  border-color: var(--accent) !important;
+  color: var(--accent-deep) !important;
+  background: var(--accent-soft) !important;
+}
+
+/* Word/PDF export toolbar buttons (notary-nrc / business-license /
+   household): keep the same warm hover tint as everything else instead of
+   the original blue/red file-type hint. */
+.btn-exp.docx:hover, .btn-exp.pdf:hover {
+  background: var(--accent-soft) !important;
+  color: var(--accent-deep) !important;
 }
 
 /* Cards / panels used as the editable-form container or applicant info box
@@ -133,9 +196,91 @@ input[type="submit"]:not(.btn-save):hover {
 .applicant-box,
 .doc-title-box,
 .dept-header,
-.page {
+.page,
+.a4-container,
+.container,
+.editor-panel,
+.template-panel,
+.notary-doc-paper {
   background: var(--paper-2) !important;
   border-color: var(--line) !important;
+}
+.editor-panel, .template-panel { border-radius: var(--radius) !important; }
+
+/* Tab/role/language pill switches (however each page names them): a quiet
+   neutral strip with the active choice picked out in accent, matching
+   Metro's own segmented-control / language-toggle look. .btn-toggle lives
+   on the dark header bar, so its own light-pill-on-dark-header look (from
+   css/style.css) is left alone here - only its border radius is unified. */
+.btn-toggle,
+.pill-btn,
+.tab-pill {
+  border-radius: 999px !important;
+}
+.pill-btn,
+.tab-pill {
+  background: transparent !important;
+  color: var(--ink-soft) !important;
+}
+.pill-btn.active,
+.tab-pill.active {
+  background: var(--accent) !important;
+  color: var(--paper-2) !important;
+  box-shadow: none !important;
+}
+/* .btn-group-toggle sits on the dark header bar, so its own translucent
+   white backdrop (from css/style.css) is left alone - only the two
+   sidebar/toolbar pill strips get the opaque neutral chip background. */
+.lang-pill-selector,
+.tab-pill-group {
+  background: var(--neutral-chip) !important;
+  border-radius: 999px !important;
+}
+
+/* Generic table theming for every certificate/record table across the
+   pages (tax-table, household-table, sig-table, supporter-table,
+   exact-table, etc.) - a shared attribute selector so a new table class
+   doesn't need a new rule here. Scoped to @media screen only, so the
+   actual printed certificate table still uses each page's own plain
+   black-on-white @media print rules. */
+table[class*="table"] th {
+  background: var(--accent-soft) !important;
+  color: var(--accent-deep) !important;
+  border-color: var(--line) !important;
+}
+table[class*="table"] td {
+  border-color: var(--line) !important;
+}
+
+/* This file is also linked from pages/index.html - the shell page that
+   hosts every form in an iframe, with its own left-hand tab rail
+   (.tabbar) and sub-tab strip (.minitabs). Those are bare <button>
+   elements too, so the generic "every button becomes a solid accent pill"
+   rule above was overriding the shell's own active/inactive tab styling
+   and painting every tab item accent-colored instead of just the selected
+   one. Restore the shell's own look here (same colors, just re-affirmed
+   with !important so it wins back over the generic rule above it). */
+.tabbar button {
+  background: var(--paper-2) !important;
+  color: var(--ink-soft) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 12px 4px 4px 12px !important;
+}
+.tabbar button:hover { background: var(--accent-soft) !important; }
+.tabbar button.active {
+  background: var(--accent) !important;
+  color: var(--paper-2) !important;
+  border-color: var(--accent) !important;
+}
+.minitabs button {
+  background: transparent !important;
+  color: var(--accent-deep) !important;
+  border: none !important;
+  border-radius: 6px !important;
+}
+.minitabs button.active {
+  background: var(--paper-2) !important;
+  color: var(--accent-deep) !important;
 }
 
 } /* @media screen */

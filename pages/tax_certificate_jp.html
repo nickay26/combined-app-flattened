@@ -339,6 +339,7 @@
     <div class="action-buttons" style="display: flex; gap: 10px;">
         <button class="btn-print" onclick="saveToDatabase()" style="background: #10b981;">Save to DB</button>
         <button class="btn-print" onclick="window.print()">Print / PDF</button>
+        <span id="saveStatus" style="font-size:12px; color:#718096; align-self:center;"></span>
     </div>
 </div>
 
@@ -431,13 +432,60 @@
 </div>
 
 <script>
+    const taxCertFieldIds = [
+        'inp_township', 'inp_region', 'inp_letter_short', 'inp_letter_ja', 'inp_cert_date',
+        'inp_biz_name', 'inp_biz_type', 'inp_sponsor_kana', 'inp_sponsor_nrc', 'inp_fy_phrase',
+        'inp_fy1_label', 'inp_fy1_income', 'inp_fy1_tax',
+        'inp_fy2_label', 'inp_fy2_income', 'inp_fy2_tax',
+        'inp_fy3_label', 'inp_fy3_income', 'inp_fy3_tax',
+        'inp_officer', 'inp_trans_name_kana', 'inp_trans_name_en', 'inp_trans_date'
+    ];
+    let recordId = localStorage.getItem('tax_certificate_jp_record_id') || null;
+    let autoSaveTimer = null;
+    let formReady = false; // avoids auto-saving the initial page-load sync
+
+    function setStatus(msg) {
+        const s = document.getElementById('saveStatus');
+        if (s) s.textContent = msg;
+    }
+
+    function scheduleAutoSave() {
+        if (!formReady) return;
+        setStatus('Saving…');
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(saveToDatabase, 700);
+    }
+
+    function loadFromStorage() {
+        const saved = localStorage.getItem('tax_certificate_jp_form_data');
+        if (!saved) return;
+        try {
+            const data = JSON.parse(saved);
+            taxCertFieldIds.forEach((id) => {
+                if (data[id] !== undefined) {
+                    const el = document.getElementById(id);
+                    if (el) el.value = data[id];
+                }
+            });
+        } catch (e) {}
+    }
+
     // User က Input မဖြည့်ရသေးရင် ပေါ်နေမယ့် Placeholder Default စာသားများ
     function getValue(id, defaultValue) {
         const val = document.getElementById(id).value.trim();
         return val !== '' ? val : defaultValue;
     }
     async function saveToDatabase() {
+        const formData = {};
+        taxCertFieldIds.forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) formData[id] = el.value;
+        });
+        localStorage.setItem('tax_certificate_jp_form_data', JSON.stringify(formData));
+        setStatus('Saving…');
+
         const payload = {
+            id: recordId,
             form_type: 'japanese',
             township: document.getElementById('inp_township').value,
             region: document.getElementById('inp_region').value,
@@ -470,13 +518,17 @@
             });
             const result = await response.json();
             if (result.success) {
-                alert('Tax certificate saved to database successfully!');
+                if (result.recordId) {
+                    recordId = result.recordId;
+                    localStorage.setItem('tax_certificate_jp_record_id', recordId);
+                }
+                setStatus('Saved');
             } else {
-                alert('Error: ' + result.error);
+                setStatus('Save failed: ' + result.error);
             }
         } catch (err) {
             console.error(err);
-            alert('Server connection failed!');
+            setStatus('Saved locally only — will retry on your next edit');
         }
     }
 
@@ -524,11 +576,15 @@
         document.getElementById('out_trans_name_kana').innerText = getValue('inp_trans_name_kana', '(翻訳者氏名)');
         document.getElementById('out_trans_name_en').innerText = getValue('inp_trans_name_en', '(Translator Name)');
         document.getElementById('out_trans_date').innerText = getValue('inp_trans_date', '(翻訳日付)');
+
+        scheduleAutoSave();
     }
 
     // Page စဖွင့်ချိန်မှာ Dynamic Fallback စာသားများ ချက်ချင်းပေါ်စေရန်
     window.addEventListener('DOMContentLoaded', () => {
+        loadFromStorage();
         syncForm();
+        formReady = true;
     });
 </script>
 <script src="sync-student.js"></script>

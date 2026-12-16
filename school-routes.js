@@ -134,13 +134,27 @@ async function callGeminiJSON(prompt) {
 // type below, instead of a separate rigid table per form. Mirrors Metro's
 // own `students` table (id, data JSON, timestamps).
 // ===================================
-async function saveRecord(formType, data) {
+// When `id` is given and still refers to a row of this same form_type, this
+// UPDATEs that row in place (used for auto-save, so repeated saves of the
+// same form edit one record instead of inserting a new one every time).
+// Otherwise (first save, or a stale/unknown id) it INSERTs a new row.
+async function saveRecord(formType, data, id) {
+  if (id) {
+    const [result] = await pool.query(
+      "UPDATE school_records SET data = ? WHERE id = ? AND form_type = ?",
+      [JSON.stringify(data), id, formType]
+    );
+    if (result.affectedRows > 0) {
+      return { recordId: id, recordUid: null, updated: true };
+    }
+    // id was stale/unknown — fall through and insert a fresh row below.
+  }
   const recordUid = `${formType.toUpperCase()}-${Date.now()}`;
   const [result] = await pool.query(
     "INSERT INTO school_records (record_uid, form_type, data) VALUES (?, ?, ?)",
     [recordUid, formType, JSON.stringify(data)]
   );
-  return { recordId: result.insertId, recordUid };
+  return { recordId: result.insertId, recordUid, updated: false };
 }
 
 // Small Japanese-number-to-words + date helpers for the Tax Receipt docx
@@ -367,8 +381,8 @@ router.post("/save-supporter-doc", async (req, res) => {
   };
 
   try {
-    const { recordId, recordUid } = await saveRecord("supporter_document", record);
-    res.json({ success: true, message: "Data saved successfully!", insertId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("supporter_document", record, data.id);
+    res.json({ success: true, message: "Data saved successfully!", insertId: recordId, recordId, recordUid });
   } catch (err) {
     console.error("[school] Save Supporter Document Error:", err);
     res.status(500).json({ success: false, error: err.message });
@@ -392,8 +406,8 @@ router.post("/save-myanmar-form", async (req, res) => {
   };
 
   try {
-    const { recordId, recordUid } = await saveRecord("myanmar_form", record);
-    res.json({ success: true, message: "Myanmar supporter form saved successfully!", insertId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("myanmar_form", record, data.id);
+    res.json({ success: true, message: "Myanmar supporter form saved successfully!", insertId: recordId, recordId, recordUid });
   } catch (err) {
     console.error("[school] Save Myanmar Form Error:", err);
     res.status(500).json({ success: false, error: err.message });
@@ -425,8 +439,8 @@ router.post("/save-supporter-qa", async (req, res) => {
   };
 
   try {
-    const { recordId, recordUid } = await saveRecord("supporter_qa", record);
-    res.json({ success: true, message: "Supporter Q&A form saved successfully!", insertId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("supporter_qa", record, data.id);
+    res.json({ success: true, message: "Supporter Q&A form saved successfully!", insertId: recordId, recordId, recordUid });
   } catch (err) {
     console.error("[school] Save Supporter Q&A Error:", err);
     res.status(500).json({ success: false, error: err.message });
@@ -470,8 +484,8 @@ router.post("/save-tax-certificate", async (req, res) => {
   };
 
   try {
-    const { recordId, recordUid } = await saveRecord("tax_certificate", record);
-    res.json({ success: true, message: "Tax certificate saved to database successfully!", insertId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("tax_certificate", record, data.id);
+    res.json({ success: true, message: "Tax certificate saved to database successfully!", insertId: recordId, recordId, recordUid });
   } catch (err) {
     console.error("[school] Save Tax Certificate Error:", err);
     res.status(500).json({ success: false, error: err.message });
@@ -502,8 +516,8 @@ router.post("/save-learning-cert", async (req, res) => {
   };
 
   try {
-    const { recordId, recordUid } = await saveRecord("learning_cert", record);
-    res.json({ success: true, message: "Certificate saved successfully!", insertId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("learning_cert", record, data.id);
+    res.json({ success: true, message: "Certificate saved successfully!", insertId: recordId, recordId, recordUid });
   } catch (err) {
     console.error("[school] Save Learning Cert Error:", err);
     res.status(500).json({ success: false, error: err.message });
@@ -725,11 +739,11 @@ router.post("/records", async (req, res) => {
 // --- 6. Household record save ---
 router.post("/household-records", async (req, res) => {
   try {
-    const { hh, members } = req.body;
+    const { hh, members, id } = req.body;
     const record = { hh, members: members || [] };
 
-    const { recordId, recordUid } = await saveRecord("household", record);
-    res.status(201).json({ success: true, householdId: recordId, recordUid });
+    const { recordId, recordUid } = await saveRecord("household", record, id);
+    res.status(201).json({ success: true, householdId: recordId, recordId, recordUid });
   } catch (error) {
     console.error("Error inserting household record:", error);
     res.status(500).json({ success: false, message: error.message });

@@ -13,14 +13,11 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import schoolRoutes from "./school-routes.js";
 import { createApp as createMetroApp } from "./metro-app.js";
-import { makeSchoolGate } from "./lib/school-auth.js";
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env.PORT) || 4000;
 
-const schoolGate = makeSchoolGate(process.env);
 const school = express();
-school.use(schoolGate.middleware); // shared-password gate; a no-op when STUDENT_PASSWORD is unset
 school.use(express.static(path.join(ROOT, "pages")));
 school.use("/api", schoolRoutes);
 
@@ -51,7 +48,6 @@ async function main() {
     console.log(`  Metro System  -> http://localhost:${PORT}/`);
     console.log(`  School Forms  -> http://localhost:${PORT}/school/`);
     console.log(`  Metro DB: ${metro.store.kind} (${metro.store.where})`);
-    console.log(`  School Forms sign-in: ${schoolGate.on ? "ON (shared password required)" : "OFF (open access). Set STUDENT_PASSWORD to turn it on."}`);
     console.log("====================================");
   });
 

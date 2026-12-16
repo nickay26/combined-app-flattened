@@ -260,6 +260,7 @@
     <div class="action-buttons">
         <button class="btn btn-save" onclick="saveDataToStorage()">Save to LocalStorage &amp; DB</button>
         <button class="btn btn-print" onclick="window.print()">Print / Save PDF</button>
+        <span id="saveStatus" style="font-size:12px; color:#718096; align-self:center;"></span>
     </div>
 
     <script>
@@ -269,7 +270,27 @@
             'sig_signature', 'sig_name', 'sig_relation', 'sig_address1', 'sig_address2', 'sig_phone', 'sig_date'
         ];
 
-        window.addEventListener('DOMContentLoaded', loadDataToStorage);
+        let recordId = localStorage.getItem('supporter_qa_record_id') || null;
+        let autoSaveTimer = null;
+
+        function setStatus(msg) {
+            const s = document.getElementById('saveStatus');
+            if (s) s.textContent = msg;
+        }
+
+        function scheduleAutoSave() {
+            setStatus('Saving…');
+            clearTimeout(autoSaveTimer);
+            autoSaveTimer = setTimeout(saveDataToStorage, 700);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadDataToStorage();
+            fieldIds.forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.addEventListener('input', scheduleAutoSave);
+            });
+        });
 
         function saveDataToStorage() {
             const data = {};
@@ -279,11 +300,13 @@
             });
 
             localStorage.setItem('supporter_qa_form_data', JSON.stringify(data));
+            setStatus('Saving…');
 
             fetch('/school/api/save-supporter-qa', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
+                    id: recordId,
                     q11_reason: data.q11_reason || '',
                     q12_school: data.q12_school || '',
                     q13_exams: data.q13_exams || '',
@@ -305,11 +328,15 @@
             .then((response) => response.json())
             .then((result) => {
                 console.log('Database Success:', result);
-                alert('အချက်အလက်များကို Database နှင့် LocalStorage သို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ!');
+                if (result && result.recordId) {
+                    recordId = result.recordId;
+                    localStorage.setItem('supporter_qa_record_id', recordId);
+                }
+                setStatus('Saved');
             })
             .catch((error) => {
                 console.error('Database Error:', error);
-                alert('LocalStorage သို့ သိမ်းပြီးသော်လည်း Database သို့ ချိတ်ဆက်၍မရပါ (Server ဖွင့်ထားရဲ့လား စစ်ပါ)');
+                setStatus('Saved locally only — will retry on your next edit');
             });
         }
 

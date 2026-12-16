@@ -276,9 +276,10 @@
             <div id="membersInputContainer"></div>
           </div>
 
-          <div class="form-bottom-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+          <div class="form-bottom-actions" style="margin-top: 15px; display: flex; gap: 10px; align-items: center;">
             <button type="button" class="btn btn-save" style="background: #4f46e5;" onclick="triggerServerAITranslate(true)">✨ AI ဖြင့် ဘာသာပြန်မည်</button>
             <button type="button" class="btn btn-save" style="background: #10b981;" onclick="saveHouseholdToDB()">💾 ဒေတာသိမ်းဆည်းမည်</button>
+            <span id="saveStatus" style="font-size:12px; color:#718096;"></span>
           </div>
         </form>
       </div>
@@ -629,6 +630,20 @@
       onAnyInputChanged();
     }
 
+    let recordId = localStorage.getItem('household_record_id') || null;
+    let autoSaveTimer = null;
+
+    function setSaveStatus(msg) {
+      const s = document.getElementById('saveStatus');
+      if (s) s.textContent = msg;
+    }
+
+    function scheduleAutoSave() {
+      setSaveStatus('Saving…');
+      clearTimeout(autoSaveTimer);
+      autoSaveTimer = setTimeout(saveHouseholdToDB, 1200);
+    }
+
     function onAnyInputChanged() {
       renderTemplateTables();
       clearTimeout(aiDebounceTimer);
@@ -636,6 +651,7 @@
       aiDebounceTimer = setTimeout(() => {
         triggerServerAITranslate(false);
       }, 1200);
+      scheduleAutoSave();
     }
 
     function renderTemplateTables() {
@@ -768,7 +784,9 @@
     }
 
     async function saveHouseholdToDB() {
+      setSaveStatus('Saving…');
       const payload = {
+        id: recordId,
         hh: {
           family_no: document.getElementById('hh_family_no').value,
           house_no: document.getElementById('hh_house_no').value,
@@ -796,12 +814,16 @@
         });
         const data = await res.json();
         if (data.success) {
-          alert('MySQL Database ထဲသို့ အောင်မြင်စွာ သိမ်းဆည်းပြီးပါပြီ။');
+          if (data.recordId) {
+            recordId = data.recordId;
+            localStorage.setItem('household_record_id', recordId);
+          }
+          setSaveStatus('Saved');
         } else {
-          alert('သိမ်းဆည်းရာတွင် အမှားရှိနေပါသည်: ' + data.message);
+          setSaveStatus('Save failed: ' + data.message);
         }
       } catch (err) {
-        alert('Server (Port 5000) နှင့် ချိတ်ဆက်၍ မရပါ။');
+        setSaveStatus('Saved locally only — will retry on your next edit');
       }
     }
 
