@@ -42,8 +42,9 @@
     fillIfPresent("inp_relationship", g.relationship);
     fillIfPresent("inp_address", g.address);
     fillIfPresent("inp_phone", g.phone);
-    // tax_certificate_en.html (no Latin-script sponsor-name field exists on the JP version - it shows
-    // the sponsor's name in kana only, which this English name can't safely fill in for)
+    // tax_certificate_en.html's Latin-script sponsor name. The JP version's own kana field
+    // (#inp_sponsor_kana) isn't filled directly from here - it gets this same name
+    // transliterated into Katakana instead, via sync-tax-certificate.js.
     fillIfPresent("inp_sponsor_name", g.name);
     // Supporter.html is left out on purpose: its whole letter, including the guarantor's own
     // name/relationship/address/phone in the signature block, is written in Burmese script, and

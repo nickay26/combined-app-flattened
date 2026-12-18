@@ -650,6 +650,90 @@ Rules:
   }
 });
 
+// --- 3b. Tax Certificate EN <-> JP cross-language field sync ---
+// The EN and JP Tax Certificate pages share values for fields that describe the same
+// real-world fact (township, region, business name/type, officer name, certificate date,
+// fiscal-years phrase) via sync-tax-certificate.js — but those fields are proper nouns and
+// prose, not raw data, so copying the Latin text as-is into the Japanese document (or vice
+// versa) is wrong: a Japanese certificate should show the township/officer name in Katakana
+// and the date/phrase in Japanese convention, not untranslated English. This does that
+// conversion. (Numbers/codes shared between the two pages — Letter Short No., Sponsor NRC,
+// the fiscal-year labels/income/tax figures — need no translation and are copied directly by
+// sync-tax-certificate.js without calling this endpoint at all.)
+router.post("/translate-tax-certificate", async (req, res) => {
+  const { direction, texts } = req.body || {};
+  if (direction !== "en-to-ja" && direction !== "ja-to-en") {
+    return res.status(400).json({ success: false, error: "Invalid direction" });
+  }
+  if (!texts || typeof texts !== "object" || Array.isArray(texts)) {
+    return res.status(400).json({ success: false, error: "Invalid texts object" });
+  }
+
+  const cleanTexts = {};
+  for (const [key, value] of Object.entries(texts)) {
+    cleanTexts[key] = typeof value === "string" ? value.trim() : "";
+  }
+  if (!Object.values(cleanTexts).some((v) => v !== "")) {
+    return res.json({ success: true, translated: cleanTexts });
+  }
+
+  const instructions =
+    direction === "en-to-ja"
+      ? `Convert the following English Tax Certificate field values into Japanese, for an official
+Japanese-language document (this mirrors how this same certificate's other proper nouns —
+e.g. the officer's name — are already shown in Katakana elsewhere in the document):
+1. "township" and "region" are Myanmar place names romanized in English (e.g. "ChanMyaTharSi",
+   "Mandalay") — transliterate them into Katakana, the way they're conventionally written in
+   Japanese official documents (e.g. "チャンミャターシー", "マンダレー"), not literal word-for-word
+   translation.
+2. "officer" and "sponsor_name" are people's names — transliterate them into Katakana the
+   same way.
+3. "biz_name" (business/enterprise name) — transliterate into Katakana if it's a proper name;
+   if it's a generic descriptive name, translate it naturally into Japanese instead.
+4. "biz_type" (type of business, e.g. "Trading", "Retail Shop") — translate into natural
+   Japanese business terminology.
+5. "cert_date" — convert into Japanese date format "YYYY年M月D日" regardless of the input format.
+6. "fy_phrase" (a short caption about the fiscal year(s) covered) — translate into natural
+   Japanese phrasing.`
+      : `Convert the following Japanese Tax Certificate field values into English, for the English
+version of this same official document:
+1. "township" and "region" are Myanmar place names written in Katakana — romanize them into
+   standard English spelling (e.g. "チャンミャターシー" -> "ChanMyaTharSi", "マンダレー" -> "Mandalay").
+2. "officer" and "sponsor_name" are people's names written in Katakana — romanize them into
+   standard English spelling.
+3. "biz_name" — romanize if it's a transliterated proper name; translate naturally into English
+   if it's a generic descriptive name.
+4. "biz_type" — translate into natural English business terminology.
+5. "cert_date" — convert into English date format "Month D, YYYY" regardless of the input format.
+6. "fy_phrase" — translate into natural English phrasing.`;
+
+  const prompt = `You are a professional translator for official Myanmar/Japan immigration documents.
+
+${instructions}
+
+Rules:
+- Only convert the fields listed above; every key in the input JSON object must appear in your
+  output, translated per its own rule.
+- Leave a field's value as an empty string if it was already empty.
+- Return only a valid JSON object with the same keys as the input, no explanation, no markdown.
+
+Input JSON:
+${JSON.stringify(cleanTexts)}`;
+
+  try {
+    const translatedResults = await callGeminiJSON(prompt);
+    const finalResults = {};
+    for (const key of Object.keys(cleanTexts)) {
+      const v = translatedResults[key];
+      finalResults[key] = typeof v === "string" && v ? v : cleanTexts[key];
+    }
+    return res.json({ success: true, translated: finalResults });
+  } catch (error) {
+    console.error("[school] Tax Certificate Translation Error:", error);
+    return res.status(500).json({ success: false, error: error.message });
+  }
+});
+
 // --- 4. Tax Receipt docx generation ---
 const val = (v) => (v === undefined || v === null ? "" : String(v).trim());
 
