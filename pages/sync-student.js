@@ -23,6 +23,15 @@
     el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 
+  // keihishibenshyou.html and learning_period_cert.html both write the student's birth date as
+  // one free-text "YYYY年MM月DD日" field (#inp_dob), matching the convention their own certificate
+  // text already uses - Metro keeps it as three separate fields instead, so compose it here.
+  function formatDob(basic) {
+    if (!basic || !basic.birthYear || !basic.birthMonth || !basic.birthDay) return "";
+    const pad2 = (n) => String(n).padStart(2, "0");
+    return `${basic.birthYear}年${pad2(basic.birthMonth)}月${pad2(basic.birthDay)}日`;
+  }
+
   function applyGuarantor(g) {
     if (!g) return;
     // keihishibenshyou.html (経費支弁書)
@@ -54,6 +63,10 @@
       nameEl.dispatchEvent(new Event("input", { bubbles: true }));
       nameEl.dispatchEvent(new Event("change", { bubbles: true }));
     }
+    // keihishibenshyou.html only (the only page with its own Nationality field)
+    fillIfPresent("inp_nationality", basic.nationality);
+    // keihishibenshyou.html + learning_period_cert.html (both use #inp_dob)
+    fillIfPresent("inp_dob", formatDob(basic));
     applyGuarantor(basic.guarantor);
   }
 
